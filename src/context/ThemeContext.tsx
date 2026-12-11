@@ -42,8 +42,12 @@ function getInitialTheme(): Theme {
     // Ignore storage access errors (e.g. private mode or sandboxed iframe)
   }
 
-  // 2. Default to dark mode as the primary portfolio theme
-  return 'dark';
+  // 2. Check OS preference
+  if (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    return 'dark';
+  }
+
+  return 'light';
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {

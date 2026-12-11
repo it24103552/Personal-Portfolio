@@ -1,692 +1,366 @@
-/**
- * HeroImageComposition.tsx — Hero 3D Glass Panel Showcase
- * ─────────────────────────────────────────────────────────────
- * Three non-overlapping interactive glass panels arranged with
- * clear spatial hierarchy, 3D depth, tilt, and specular lighting:
- *
- *   Panel 1 (Left, tall)      — Portrait ("M" monogram + photo placeholder)
- *   Panel 2 (Top right)       — Workspace (terminal/code editor interface)
- *   Panel 3 (Bottom right)    — Project Showcase (miniature preview cards)
- *
- * Desktop (>= 768px): structured 2-column 3D composition with breathing gaps.
- * Mobile (< 768px): clean vertical stack with zero clipping or overflow.
- */
+import { useState, useEffect } from 'react';
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+  useReducedMotion,
+  type MotionValue,
+} from 'framer-motion';
 
-import { useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { FiCode, FiLayers, FiUser } from 'react-icons/fi';
-import { publicProfile } from '@/data/publicProfile';
-import { TiltGlassPanel } from './TiltGlassPanel';
+// --- Constants & Configurations ---
+// Extracted to prevent object re-creation on every render and improve performance.
+const ANIMATION_CONFIG = {
+  HOVER_LIFT: -12,
+  HOVER_SCALE: 1.03,
+  HOVER_TRANSITION: { duration: 0.3, ease: 'easeOut' as const },
+  SVG_OPACITY_DEFAULT: 0.35,
+  SVG_OPACITY_HOVER: 0.7,
+  GLOW_DEFAULT: '0 10px 40px -10px rgba(0, 0, 0, 0.3), 0 0 20px rgba(168, 85, 247, 0.15)',
+  GLOW_HOVER: '0 15px 50px -10px rgba(0, 0, 0, 0.4), 0 0 35px rgba(168, 85, 247, 0.4)',
+};
 
-interface HeroImageCompositionProps {
-  isDark: boolean;
+const FLOAT_DURATIONS = {
+  PORTRAIT: 7,
+  TOP_CARD: 9,
+  BOTTOM_CARD: 8,
+};
+
+// Generates an infinite floating transition to avoid repeating inline objects
+const createFloatTransition = (duration: number) => ({
+  x: { duration, repeat: Infinity, ease: 'easeInOut' as const },
+  y: { duration, repeat: Infinity, ease: 'easeInOut' as const },
+  rotate: { duration, repeat: Infinity, ease: 'easeInOut' as const },
+  boxShadow: { duration: 0.3, ease: 'easeOut' as const },
+});
+
+// --- Custom Hooks ---
+// Extracts parallax mouse logic to keep the component body clean
+function useMouseParallax() {
+  const prefersReducedMotion = useReducedMotion();
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      // Normalize to -1 to 1 range
+      mouseX.set((e.clientX / window.innerWidth) * 2 - 1);
+      mouseY.set((e.clientY / window.innerHeight) * 2 - 1);
+    };
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, [mouseX, mouseY]);
+
+  const springConfig = { damping: 30, stiffness: 100, mass: 1 };
+  const smoothX = useSpring(mouseX, springConfig);
+  const smoothY = useSpring(mouseY, springConfig);
+
+  return { smoothX, smoothY, prefersReducedMotion };
 }
 
-export function HeroImageComposition({ isDark }: HeroImageCompositionProps) {
-  const [activeHoverCount, setActiveHoverCount] = useState(0);
-  const prefersReducedMotion = useReducedMotion();
-  const isAnyHovered = activeHoverCount > 0;
+function useParallaxTransform(
+  smoothX: MotionValue<number>,
+  smoothY: MotionValue<number>,
+  maxOffset: number,
+  prefersReducedMotion: boolean | null,
+): [MotionValue<number>, MotionValue<number>] {
+  const bound = prefersReducedMotion ? 0 : maxOffset;
+  const x = useTransform(smoothX, [-1, 1], [-bound, bound]);
+  const y = useTransform(smoothY, [-1, 1], [-bound, bound]);
+  return [x, y];
+}
 
-  const handlePanelHover = (hovered: boolean) => {
-    setActiveHoverCount((prev) => Math.max(0, prev + (hovered ? 1 : -1)));
-  };
+export function HeroImageComposition() {
+  const [isHovered, setIsHovered] = useState(false);
+  const { smoothX, smoothY, prefersReducedMotion } = useMouseParallax();
 
-  const labelTextColor = isDark ? 'rgba(203, 213, 225, 0.85)' : 'rgba(51, 65, 85, 0.88)';
-  const subtlePillBg = isDark ? 'rgba(99, 102, 241, 0.14)' : 'rgba(99, 102, 241, 0.10)';
-  const subtlePillBorder = isDark ? 'rgba(129, 140, 248, 0.30)' : 'rgba(99, 102, 241, 0.25)';
+  // Create smooth parallax transform values
+  const [portraitX, portraitY] = useParallaxTransform(smoothX, smoothY, 3, prefersReducedMotion);
+  const [topCardX, topCardY] = useParallaxTransform(smoothX, smoothY, 6, prefersReducedMotion);
+  const [bottomCardX, bottomCardY] = useParallaxTransform(smoothX, smoothY, 5, prefersReducedMotion);
+  const [decorX, decorY] = useParallaxTransform(smoothX, smoothY, 8, prefersReducedMotion);
+  const [svgX, svgY] = useParallaxTransform(smoothX, smoothY, 2, prefersReducedMotion);
+
+  // Common hover event handlers
+  const handleHoverStart = () => setIsHovered(true);
+  const handleHoverEnd = () => setIsHovered(false);
 
   return (
-    <div className="hero-panels-shell">
+    <div
+      style={{
+        width: '100%',
+        maxWidth: '600px',
+        margin: '0 auto',
+      }}
+      className="hero-composition-wrapper"
+    >
       <style>
         {`
-          .hero-panels-shell {
+          .hero-composition-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(1.5rem, 4vw, 3rem); /* Fluid spacing */
+            padding: clamp(1rem, 3vw, 2rem);
             position: relative;
+          }
+
+          @media (min-width: 768px) {
+            .hero-composition-wrapper {
+              display: block;
+              position: relative;
+              /* Fluid aspect ratio constraints to prevent breakage on tablets */
+              min-height: 400px;
+              aspect-ratio: 1 / 1;
+              padding: 0;
+            }
+          }
+
+          .glass-card {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            border-radius: 24px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(168, 85, 247, 0.7);
+            font-family: var(--font-mono, monospace);
+            font-size: 0.85rem;
+            text-align: center;
+            padding: 1.5rem;
+            background-image: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 100%);
+            /* Use a CSS custom property to define the default shadow so initial matches motion */
+            box-shadow: ${ANIMATION_CONFIG.GLOW_DEFAULT};
+          }
+
+          /* Mobile defaults */
+          .card-portrait {
+            aspect-ratio: 3/4;
             width: 100%;
-            max-width: 560px;
-            margin-inline: auto;
-            padding: 0.25rem;
+          }
+          .card-top-right, .card-bottom-right {
+            aspect-ratio: 16/9;
+            width: 100%;
           }
 
-          .hero-panels-grid {
-            position: relative;
-            z-index: 1;
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 1rem;
-          }
-
-          .hero-panel-portrait {
-            min-height: 290px;
-          }
-
-          .hero-panel-workspace,
-          .hero-panel-showcase {
-            min-height: 196px;
-          }
-
-          @media (min-width: 640px) {
-            .hero-panels-grid {
-              grid-template-columns: repeat(2, minmax(0, 1fr));
-              grid-template-rows: auto auto;
-              gap: 1rem;
-              align-items: stretch;
+          /* Desktop layout */
+          @media (min-width: 768px) {
+            .card-portrait {
+              position: absolute;
+              left: 0;
+              top: 10%;
+              width: 55%;
+              height: 80%;
+              z-index: 2;
+              aspect-ratio: auto;
             }
 
-            .hero-panel-portrait {
-              grid-column: 1 / 2;
-              grid-row: 1 / 3;
-              min-height: 416px;
+            .card-top-right {
+              position: absolute;
+              right: 0;
+              top: 5%;
+              width: 55%;
+              height: 42%;
+              z-index: 1;
+              aspect-ratio: auto;
             }
 
-            .hero-panel-workspace {
-              grid-column: 2 / 3;
-              grid-row: 1 / 2;
-              min-height: 200px;
-            }
-
-            .hero-panel-showcase {
-              grid-column: 2 / 3;
-              grid-row: 2 / 3;
-              min-height: 200px;
-            }
-          }
-
-          @media (min-width: 1024px) {
-            .hero-panels-grid {
-              grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
-              gap: 1.125rem;
-            }
-
-            .hero-panel-portrait {
-              min-height: 444px;
-            }
-
-            .hero-panel-workspace,
-            .hero-panel-showcase {
-              min-height: 212px;
+            .card-bottom-right {
+              position: absolute;
+              right: 5%;
+              bottom: 5%;
+              width: 50%;
+              height: 38%;
+              z-index: 3;
+              aspect-ratio: auto;
             }
           }
         `}
       </style>
 
-      {/* Ambient decorative glow & subtle connector geometry behind panels */}
-      <div
-        aria-hidden="true"
+      {/* Decorative Background Elements */}
+      <motion.div
         style={{
           position: 'absolute',
-          inset: '-6%',
+          inset: '-10%',
           zIndex: 0,
           pointerEvents: 'none',
           overflow: 'hidden',
+          x: decorX,
+          y: decorY,
         }}
+        aria-hidden="true"
       >
-        <div
-          style={{
-            position: 'absolute',
-            top: '8%',
-            left: '12%',
-            width: '48%',
-            height: '48%',
-            borderRadius: '50%',
-            background: isDark
-              ? 'radial-gradient(circle, rgba(99, 102, 241, 0.22) 0%, transparent 70%)'
-              : 'radial-gradient(circle, rgba(99, 102, 241, 0.14) 0%, transparent 70%)',
-            filter: 'blur(42px)',
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            bottom: '6%',
-            right: '8%',
-            width: '45%',
-            height: '45%',
-            borderRadius: '50%',
-            background: isDark
-              ? 'radial-gradient(circle, rgba(6, 182, 212, 0.16) 0%, transparent 70%)'
-              : 'radial-gradient(circle, rgba(6, 182, 212, 0.11) 0%, transparent 70%)',
-            filter: 'blur(40px)',
-          }}
+        {/* Blurred purple gradients */}
+        <div style={{
+          position: 'absolute', top: '10%', left: '20%', width: '40%', height: '40%',
+          background: 'rgba(168, 85, 247, 0.15)', filter: 'blur(60px)', borderRadius: '50%'
+        }} />
+        <div style={{
+          position: 'absolute', bottom: '10%', right: '10%', width: '30%', height: '30%',
+          background: 'rgba(168, 85, 247, 0.15)', filter: 'blur(50px)', borderRadius: '50%'
+        }} />
+
+        {/* Dotted grid */}
+        <div style={{
+          position: 'absolute', inset: 0,
+          backgroundImage: 'radial-gradient(rgba(168, 85, 247, 0.2) 1px, transparent 1px)',
+          backgroundSize: '24px 24px',
+          maskImage: 'radial-gradient(circle at center, black 35%, transparent 70%)',
+          WebkitMaskImage: 'radial-gradient(circle at center, black 35%, transparent 70%)',
+        }} />
+
+        {/* Geometric Shapes */}
+        <div style={{ position: 'absolute', top: '15%', left: '80%', opacity: 0.15 }}>
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a855f7" strokeWidth="1.5">
+            <circle cx="12" cy="12" r="10" />
+          </svg>
+        </div>
+        <div style={{ position: 'absolute', top: '60%', left: '10%', opacity: 0.15 }}>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a855f7" strokeWidth="1.5" strokeLinecap="round">
+            <line x1="12" y1="2" x2="12" y2="22" /><line x1="2" y1="12" x2="22" y2="12" />
+          </svg>
+        </div>
+        <div style={{ position: 'absolute', bottom: '20%', left: '45%', opacity: 0.15 }}>
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#a855f7" strokeWidth="1.5" strokeLinejoin="round">
+            <polygon points="12,2 22,20 2,20" />
+          </svg>
+        </div>
+        <div style={{ position: 'absolute', top: '40%', left: '90%', opacity: 0.15 }}>
+          <svg aria-hidden="true" width="8" height="8" viewBox="0 0 24 24" fill="#a855f7">
+            <circle cx="12" cy="12" r="10" />
+          </svg>
+        </div>
+        <div style={{ position: 'absolute', bottom: '10%', left: '20%', opacity: 0.15 }}>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a855f7" strokeWidth="1.5">
+            <circle cx="12" cy="12" r="10" />
+          </svg>
+        </div>
+        <div style={{ position: 'absolute', top: '5%', left: '40%', opacity: 0.15 }}>
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#a855f7" strokeWidth="1.5" strokeLinecap="round">
+            <line x1="12" y1="2" x2="12" y2="22" /><line x1="2" y1="12" x2="22" y2="12" />
+          </svg>
+        </div>
+      </motion.div>
+
+      {/* SVG Background Connections */}
+      <motion.svg
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        initial={false}
+        animate={{ opacity: isHovered ? ANIMATION_CONFIG.SVG_OPACITY_HOVER : ANIMATION_CONFIG.SVG_OPACITY_DEFAULT }}
+        transition={ANIMATION_CONFIG.HOVER_TRANSITION}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          zIndex: 0,
+          pointerEvents: 'none',
+          x: svgX,
+          y: svgY,
+        }}
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <filter id="neon-glow-svg" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="2" result="coloredBlur" />
+            <feMerge>
+              <feMergeNode in="coloredBlur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        
+        <path
+          d="M 27.5,50 C 40,30 50,26 72.5,26 C 80,45 80,60 70,76 C 50,85 40,70 27.5,50"
+          fill="none"
+          stroke="#a855f7"
+          strokeWidth="0.4"
+          strokeDasharray="2 3"
+          vectorEffect="non-scaling-stroke"
         />
 
-        {/* Subtle SVG node connector bridging the three panels */}
-        <motion.svg
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          initial={false}
-          animate={{ opacity: isAnyHovered ? 0.65 : 0.3 }}
-          transition={{ duration: 0.3, ease: 'easeOut' }}
-          style={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-          }}
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path
-            d="M 44,48 C 52,32 56,28 66,26 M 44,54 C 52,68 56,72 66,74 M 74,46 L 74,56"
-            fill="none"
-            stroke={isDark ? '#818cf8' : '#6366f1'}
-            strokeWidth="0.55"
-            strokeDasharray="2 2.5"
-            vectorEffect="non-scaling-stroke"
+        {/* Nodes */}
+        <circle cx="27.5" cy="50" r="1.2" fill="#a855f7" filter="url(#neon-glow-svg)" />
+        <circle cx="72.5" cy="26" r="1.2" fill="#a855f7" filter="url(#neon-glow-svg)" />
+        <circle cx="70" cy="76" r="1.2" fill="#a855f7" filter="url(#neon-glow-svg)" />
+
+        {/* Animated Particle */}
+        <circle r="1.5" fill="#fff" filter="url(#neon-glow-svg)">
+          <animateMotion
+            dur="15s"
+            repeatCount="indefinite"
+            path="M 27.5,50 C 40,30 50,26 72.5,26 C 80,45 80,60 70,76 C 50,85 40,70 27.5,50"
           />
-          <circle cx="44" cy="51" r="1.2" fill={isDark ? '#38bdf8' : '#0891b2'} />
-          <circle cx="66" cy="26" r="1.1" fill={isDark ? '#a78bfa' : '#7c3aed'} />
-          <circle cx="66" cy="74" r="1.1" fill={isDark ? '#38bdf8' : '#0891b2'} />
-        </motion.svg>
-      </div>
+        </circle>
+      </motion.svg>
 
-      {/* Three non-overlapping 3D Glass Panels */}
-      <div className="hero-panels-grid">
-        {/* ══ PANEL 1 — PORTRAIT ═══════════════════════════════ */}
+      <motion.div 
+        className="card-portrait"
+        onHoverStart={handleHoverStart}
+        onHoverEnd={handleHoverEnd}
+        whileHover={{ y: ANIMATION_CONFIG.HOVER_LIFT, scale: ANIMATION_CONFIG.HOVER_SCALE }}
+        transition={ANIMATION_CONFIG.HOVER_TRANSITION}
+        style={{ zIndex: 2, cursor: 'pointer', x: portraitX, y: portraitY }}
+      >
         <motion.div
-          className="hero-panel-portrait"
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+          className="glass-card"
+          role="figure"
+          aria-label="Portrait of developer"
+          style={{ width: '100%', height: '100%' }}
+          animate={{ y: [0, -8, 0] }}
+          whileHover={{ boxShadow: ANIMATION_CONFIG.GLOW_HOVER }}
+          transition={createFloatTransition(FLOAT_DURATIONS.PORTRAIT)}
         >
-          <TiltGlassPanel
-            ariaLabel="Developer portrait placeholder panel"
-            isDark={isDark}
-            accent="indigo"
-            restingRotateX={0.8}
-            restingRotateY={2.5}
-            floatOffset={4}
-            floatDuration={7.5}
-            onHoverChange={handlePanelHover}
-          >
-            <div
-              style={{
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                padding: '1.125rem',
-                background: isDark
-                  ? 'radial-gradient(circle at 50% 35%, rgba(99, 102, 241, 0.20) 0%, rgba(139, 92, 246, 0.08) 45%, transparent 78%)'
-                  : 'radial-gradient(circle at 50% 35%, rgba(99, 102, 241, 0.14) 0%, rgba(56, 189, 248, 0.07) 50%, transparent 80%)',
-              }}
-            >
-              {/* Top header badge */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '0.5rem',
-                }}
-              >
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.35rem',
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.7rem',
-                    fontWeight: 600,
-                    letterSpacing: '0.06em',
-                    textTransform: 'uppercase',
-                    color: isDark ? '#c7d2fe' : '#4338ca',
-                  }}
-                >
-                  <FiUser size={12} />
-                  Portrait
-                </span>
-                <span
-                  style={{
-                    width: '8px',
-                    height: '8px',
-                    borderRadius: '50%',
-                    background: '#10b981',
-                    boxShadow: '0 0 8px rgba(16, 185, 129, 0.7)',
-                  }}
-                  title="Available for opportunities"
-                />
-              </div>
-
-              {/* Center portrait frame + large gradient initial "M" */}
-              <div
-                style={{
-                  flex: 1,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  paddingBlock: '1rem',
-                }}
-              >
-                {publicProfile.profileImage ? (
-                  <img
-                    src={publicProfile.profileImage}
-                    alt={publicProfile.name}
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      maxHeight: '260px',
-                      objectFit: 'cover',
-                      borderRadius: '1rem',
-                    }}
-                  />
-                ) : (
-                  <div
-                    style={{
-                      position: 'relative',
-                      width: 'min(170px, 78%)',
-                      aspectRatio: '4 / 5',
-                      borderRadius: '1.125rem',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '0.5rem',
-                      background: isDark
-                        ? 'linear-gradient(155deg, rgba(30, 27, 75, 0.85) 0%, rgba(15, 23, 42, 0.9) 60%, rgba(14, 116, 144, 0.25) 100%)'
-                        : 'linear-gradient(155deg, rgba(238, 242, 255, 0.95) 0%, rgba(224, 231, 255, 0.75) 55%, rgba(207, 250, 254, 0.65) 100%)',
-                      border: isDark
-                        ? '1px dashed rgba(129, 140, 248, 0.42)'
-                        : '1px dashed rgba(79, 70, 229, 0.35)',
-                      boxShadow: isDark
-                        ? 'inset 0 0 32px rgba(99, 102, 241, 0.14)'
-                        : 'inset 0 0 24px rgba(99, 102, 241, 0.08)',
-                    }}
-                  >
-                    {/* Subtle orbital ring accent behind monogram */}
-                    <div
-                      aria-hidden="true"
-                      style={{
-                        position: 'absolute',
-                        width: '78%',
-                        aspectRatio: '1 / 1',
-                        borderRadius: '50%',
-                        border: isDark
-                          ? '1px solid rgba(56, 189, 248, 0.20)'
-                          : '1px solid rgba(79, 70, 229, 0.16)',
-                      }}
-                    />
-
-                    {/* Large gradient initial letter "M" */}
-                    <span
-                      style={{
-                        position: 'relative',
-                        fontFamily: 'var(--font-display)',
-                        fontSize: 'clamp(4rem, 7vw, 5.25rem)',
-                        fontWeight: 800,
-                        lineHeight: 1,
-                        letterSpacing: '-0.04em',
-                        background: isDark
-                          ? 'linear-gradient(135deg, #818cf8 0%, #c084fc 50%, #38bdf8 100%)'
-                          : 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #0284c7 100%)',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        backgroundClip: 'text',
-                        userSelect: 'none',
-                      }}
-                    >
-                      M
-                    </span>
-
-                    <span
-                      style={{
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '0.65rem',
-                        letterSpacing: '0.08em',
-                        textTransform: 'uppercase',
-                        color: isDark ? 'rgba(165, 180, 252, 0.72)' : 'rgba(67, 56, 202, 0.72)',
-                      }}
-                    >
-                      Photo Frame
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* Footer coming soon label */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    padding: '4px 10px',
-                    borderRadius: '999px',
-                    background: subtlePillBg,
-                    border: `1px solid ${subtlePillBorder}`,
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.68rem',
-                    fontWeight: 500,
-                    color: labelTextColor,
-                    letterSpacing: '0.03em',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  Portrait Coming Soon
-                </span>
-              </div>
-            </div>
-          </TiltGlassPanel>
+          Portrait Photo — Coming Soon
         </motion.div>
-
-        {/* ══ PANEL 2 — WORKSPACE (TERMINAL / CODE UI) ═════════ */}
+      </motion.div>
+      
+      <motion.div 
+        className="card-top-right"
+        onHoverStart={handleHoverStart}
+        onHoverEnd={handleHoverEnd}
+        whileHover={{ y: ANIMATION_CONFIG.HOVER_LIFT, scale: ANIMATION_CONFIG.HOVER_SCALE }}
+        transition={ANIMATION_CONFIG.HOVER_TRANSITION}
+        style={{ zIndex: 1, cursor: 'pointer', x: topCardX, y: topCardY }}
+      >
         <motion.div
-          className="hero-panel-workspace"
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.26, ease: [0.16, 1, 0.3, 1] }}
+          className="glass-card"
+          role="figure"
+          aria-label="Developer coding workspace"
+          style={{ width: '100%', height: '100%' }}
+          animate={{ x: [0, 8, 0], y: [0, -8, 0], rotate: [-2, 2, -2] }}
+          whileHover={{ boxShadow: ANIMATION_CONFIG.GLOW_HOVER }}
+          transition={createFloatTransition(FLOAT_DURATIONS.TOP_CARD)}
         >
-          <TiltGlassPanel
-            ariaLabel="Developer workspace terminal interface preview"
-            isDark={isDark}
-            accent="cyan"
-            restingRotateX={1.4}
-            restingRotateY={-2.4}
-            floatOffset={3.5}
-            floatDuration={8.5}
-            onHoverChange={handlePanelHover}
-          >
-            <div
-              style={{
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                padding: '0.95rem 1.05rem',
-                gap: '0.65rem',
-              }}
-            >
-              {/* Unclipped Terminal Window Header */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '0.5rem',
-                  paddingBottom: '0.5rem',
-                  borderBottom: isDark
-                    ? '1px solid rgba(148, 163, 184, 0.14)'
-                    : '1px solid rgba(99, 102, 241, 0.14)',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', minWidth: 0 }}>
-                  <div aria-hidden="true" style={{ display: 'flex', gap: '4px', flexShrink: 0 }}>
-                    <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#fb7185' }} />
-                    <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#fbbf24' }} />
-                    <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#34d399' }} />
-                  </div>
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.3rem',
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '0.7rem',
-                      fontWeight: 600,
-                      color: isDark ? '#e0e7ff' : '#312e81',
-                      letterSpacing: '0.02em',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    <FiCode size={12} style={{ color: isDark ? '#38bdf8' : '#0891b2' }} />
-                    Workspace
-                  </span>
-                </div>
-                <span
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.62rem',
-                    color: isDark ? '#7dd3fc' : '#0284c7',
-                    opacity: 0.9,
-                  }}
-                >
-                  dev.ts
-                </span>
-              </div>
-
-              {/* Code lines mockup */}
-              <div
-                style={{
-                  flex: 1,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'center',
-                  gap: '0.32rem',
-                  padding: '0.55rem 0.65rem',
-                  borderRadius: '0.625rem',
-                  background: isDark ? 'rgba(2, 6, 23, 0.58)' : 'rgba(241, 245, 249, 0.85)',
-                  border: isDark
-                    ? '1px solid rgba(99, 102, 241, 0.16)'
-                    : '1px solid rgba(99, 102, 241, 0.15)',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.68rem',
-                  lineHeight: 1.45,
-                  textAlign: 'left',
-                }}
-              >
-                <div style={{ display: 'flex', gap: '0.5rem', whiteSpace: 'nowrap', overflow: 'hidden' }}>
-                  <span style={{ color: isDark ? '#475569' : '#94a3b8', userSelect: 'none' }}>01</span>
-                  <span>
-                    <span style={{ color: isDark ? '#c084fc' : '#7c3aed' }}>const</span>{' '}
-                    <span style={{ color: isDark ? '#e2e8f0' : '#0f172a' }}>role</span>{' '}
-                    <span style={{ color: isDark ? '#38bdf8' : '#0284c7' }}>=</span>{' '}
-                    <span style={{ color: isDark ? '#34d399' : '#059669' }}>&quot;Agentic&quot;</span>;
-                  </span>
-                </div>
-                <div style={{ display: 'flex', gap: '0.5rem', whiteSpace: 'nowrap', overflow: 'hidden' }}>
-                  <span style={{ color: isDark ? '#475569' : '#94a3b8', userSelect: 'none' }}>02</span>
-                  <span>
-                    <span style={{ color: isDark ? '#c084fc' : '#7c3aed' }}>stack</span>
-                    <span style={{ color: isDark ? '#94a3b8' : '#64748b' }}>: [</span>
-                    <span style={{ color: isDark ? '#7dd3fc' : '#0891b2' }}>&quot;Web&quot;</span>
-                    <span style={{ color: isDark ? '#94a3b8' : '#64748b' }}>, </span>
-                    <span style={{ color: isDark ? '#a5b4fc' : '#4f46e5' }}>&quot;Mobile&quot;</span>
-                    <span style={{ color: isDark ? '#94a3b8' : '#64748b' }}>]</span>
-                  </span>
-                </div>
-                <div style={{ display: 'flex', gap: '0.5rem', whiteSpace: 'nowrap', overflow: 'hidden' }}>
-                  <span style={{ color: isDark ? '#475569' : '#94a3b8', userSelect: 'none' }}>03</span>
-                  <span>
-                    <span style={{ color: isDark ? '#38bdf8' : '#0284c7' }}>&gt;</span>{' '}
-                    <span style={{ color: isDark ? '#cbd5e1' : '#334155' }}>status:</span>{' '}
-                    <span style={{ color: isDark ? '#fbbf24' : '#d97706' }}>shipping</span>
-                  </span>
-                </div>
-              </div>
-
-              {/* Footer label */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.66rem',
-                    fontWeight: 500,
-                    color: labelTextColor,
-                    letterSpacing: '0.02em',
-                  }}
-                >
-                  Workspace Coming Soon
-                </span>
-                <span
-                  style={{
-                    width: '6px',
-                    height: '6px',
-                    borderRadius: '50%',
-                    background: isDark ? '#38bdf8' : '#0891b2',
-                  }}
-                />
-              </div>
-            </div>
-          </TiltGlassPanel>
+          Coding Workspace — Coming Soon
         </motion.div>
-
-        {/* ══ PANEL 3 — PROJECT SHOWCASE ═══════════════════════ */}
+      </motion.div>
+      
+      <motion.div 
+        className="card-bottom-right"
+        onHoverStart={handleHoverStart}
+        onHoverEnd={handleHoverEnd}
+        whileHover={{ y: ANIMATION_CONFIG.HOVER_LIFT, scale: ANIMATION_CONFIG.HOVER_SCALE }}
+        transition={ANIMATION_CONFIG.HOVER_TRANSITION}
+        style={{ zIndex: 3, cursor: 'pointer', x: bottomCardX, y: bottomCardY }}
+      >
         <motion.div
-          className="hero-panel-showcase"
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.36, ease: [0.16, 1, 0.3, 1] }}
+          className="glass-card"
+          role="figure"
+          aria-label="Project presentation example"
+          style={{ width: '100%', height: '100%' }}
+          animate={{ x: [0, -8, 0], y: [0, 8, 0], rotate: [2, -2, 2] }}
+          whileHover={{ boxShadow: ANIMATION_CONFIG.GLOW_HOVER }}
+          transition={createFloatTransition(FLOAT_DURATIONS.BOTTOM_CARD)}
         >
-          <TiltGlassPanel
-            ariaLabel="Project showcase preview placeholders"
-            isDark={isDark}
-            accent="violet"
-            restingRotateX={-1.4}
-            restingRotateY={-2.2}
-            floatOffset={3.5}
-            floatDuration={8}
-            onHoverChange={handlePanelHover}
-          >
-            <div
-              style={{
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                padding: '0.95rem 1.05rem',
-                gap: '0.65rem',
-              }}
-            >
-              {/* Header */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '0.5rem',
-                }}
-              >
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.35rem',
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.7rem',
-                    fontWeight: 600,
-                    color: isDark ? '#e0e7ff' : '#312e81',
-                    letterSpacing: '0.02em',
-                  }}
-                >
-                  <FiLayers size={12} style={{ color: isDark ? '#a78bfa' : '#7c3aed' }} />
-                  Project Showcase
-                </span>
-                <span
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.6rem',
-                    padding: '2px 7px',
-                    borderRadius: '999px',
-                    background: isDark ? 'rgba(56, 189, 248, 0.14)' : 'rgba(6, 182, 212, 0.12)',
-                    color: isDark ? '#7dd3fc' : '#0891b2',
-                    border: isDark
-                      ? '1px solid rgba(56, 189, 248, 0.25)'
-                      : '1px solid rgba(6, 182, 212, 0.25)',
-                  }}
-                >
-                  Preview
-                </span>
-              </div>
-
-              {/* Miniature skeleton project cards grid */}
-              <div
-                style={{
-                  flex: 1,
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-                  gap: '0.55rem',
-                  alignItems: 'stretch',
-                }}
-              >
-                {[
-                  {
-                    barGradient: 'linear-gradient(90deg, #6366f1, #38bdf8)',
-                    w1: '78%',
-                    w2: '56%',
-                  },
-                  {
-                    barGradient: 'linear-gradient(90deg, #8b5cf6, #6366f1)',
-                    w1: '84%',
-                    w2: '62%',
-                  },
-                ].map((item, idx) => (
-                  <div
-                    key={idx}
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                      padding: '0.55rem',
-                      borderRadius: '0.625rem',
-                      background: isDark ? 'rgba(2, 6, 23, 0.52)' : 'rgba(241, 245, 249, 0.9)',
-                      border: isDark
-                        ? '1px solid rgba(129, 140, 248, 0.18)'
-                        : '1px solid rgba(99, 102, 241, 0.16)',
-                      gap: '0.45rem',
-                    }}
-                  >
-                    {/* Miniature thumbnail preview bar */}
-                    <div
-                      style={{
-                        height: '28px',
-                        borderRadius: '0.4rem',
-                        background: item.barGradient,
-                        opacity: isDark ? 0.72 : 0.8,
-                      }}
-                    />
-                    {/* Skeleton text lines */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                      <div
-                        style={{
-                          height: '6px',
-                          width: item.w1,
-                          borderRadius: '999px',
-                          background: isDark ? 'rgba(203, 213, 225, 0.35)' : 'rgba(71, 85, 105, 0.30)',
-                        }}
-                      />
-                      <div
-                        style={{
-                          height: '5px',
-                          width: item.w2,
-                          borderRadius: '999px',
-                          background: isDark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(100, 116, 139, 0.22)',
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Footer label */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.66rem',
-                    fontWeight: 500,
-                    color: labelTextColor,
-                    letterSpacing: '0.02em',
-                  }}
-                >
-                  Project Showcase Coming Soon
-                </span>
-                <span
-                  style={{
-                    width: '6px',
-                    height: '6px',
-                    borderRadius: '50%',
-                    background: isDark ? '#a78bfa' : '#7c3aed',
-                  }}
-                />
-              </div>
-            </div>
-          </TiltGlassPanel>
+          Project Showcase — Coming Soon
         </motion.div>
-      </div>
+      </motion.div>
     </div>
   );
 }

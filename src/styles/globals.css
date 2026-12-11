@@ -17,7 +17,6 @@
  */
 
 @import 'tailwindcss';
-@custom-variant dark (&:where(.dark, .dark *));
 @import './design-tokens.css';
 
 /* ─── Base Layer ──────────────────────────────────────────────

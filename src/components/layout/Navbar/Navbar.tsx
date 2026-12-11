@@ -254,8 +254,6 @@ export function Navbar() {
               transition={{ type: 'spring', stiffness: 400, damping: 20 }}
               onClick={toggleTheme}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              aria-pressed={!isDark}
-              title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
               id="navbar-theme-toggle"
               style={{
                 display: 'flex',
@@ -264,21 +262,11 @@ export function Navbar() {
                 width: '38px',
                 height: '38px',
                 borderRadius: '10px',
-                background: scrolled
-                  ? 'var(--surface)'
-                  : isDark
-                    ? 'rgba(99,102,241,0.12)'
-                    : 'rgba(99,102,241,0.10)',
-                border: `1px solid ${
-                  scrolled
-                    ? 'var(--border)'
-                    : isDark
-                      ? 'rgba(129,140,248,0.3)'
-                      : 'rgba(99,102,241,0.28)'
-                }`,
-                color: isDark ? '#fbbf24' : '#4f46e5',
+                background: scrolled ? 'var(--surface)' : 'rgba(99,102,241,0.08)',
+                border: `1px solid ${scrolled ? 'var(--border)' : 'rgba(99,102,241,0.2)'}`,
+                color: isDark ? '#fbbf24' : 'var(--color-primary-500)',
                 cursor: 'pointer',
-                transition: 'background 200ms, border-color 200ms, color 200ms',
+                transition: 'background 200ms, border-color 200ms',
               }}
             >
               <AnimatePresence mode="wait" initial={false}>

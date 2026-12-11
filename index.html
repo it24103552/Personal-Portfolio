@@ -23,20 +23,6 @@
     ═══════════════════════════════════════════════════════════ -->
     <link rel="canonical" href="https://madushan-ahk.vercel.app/" />
 
-    <!-- ══ THEME INITIALIZATION (prevents flash before hydration) ═ -->
-    <script>
-      (function () {
-        try {
-          var stored = localStorage.getItem('portfolio-theme');
-          if (stored !== 'light') {
-            document.documentElement.classList.add('dark');
-          }
-        } catch (e) {
-          document.documentElement.classList.add('dark');
-        }
-      })();
-    </script>
-
     <!-- ══ THEME COLOR ══════════════════════════════════════════ -->
     <meta name="theme-color" content="#6366f1" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)" />
