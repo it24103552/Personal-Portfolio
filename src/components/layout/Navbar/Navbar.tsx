@@ -61,8 +61,8 @@ function HamburgerIcon({ isOpen }: { isOpen: boolean }) {
       strokeLinecap="round"
     >
       <motion.line
-        x1="3" y1="6"  x2="19" y2="6"
-        animate={isOpen ? { rotate: 45,  y: 5,  x1: 3, y1: 6, x2: 19, y2: 6 } : { rotate: 0, y: 0 }}
+        x1="3" y1="6" x2="19" y2="6"
+        animate={isOpen ? { rotate: 45, y: 5, x1: 3, y1: 6, x2: 19, y2: 6 } : { rotate: 0, y: 0 }}
         transition={{ duration: 0.25, ease: 'easeInOut' }}
         style={{ transformOrigin: 'center' }}
       />
@@ -101,7 +101,7 @@ export function Navbar() {
   const isHomePage = location.pathname === '/';
   const activeSectionId = useScrollSpy(SPY_IDS);
   const { isDark, toggleTheme } = useTheme();
-  const isMobile = useMediaQuery('(max-width: 767px)');
+  const isMobile = useMediaQuery('(max-width: 899px)');
 
   /* Close mobile menu on resize to desktop */
   useEffect(() => {
@@ -138,24 +138,19 @@ export function Navbar() {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
         style={{
-          position: 'fixed',
+          position: 'sticky',
           top: 0,
           left: 0,
           right: 0,
           zIndex: 50,
           height: '4rem',
-          /* ── Transparency / glass transition on scroll ── */
-          background: scrolled
-            ? 'var(--navbar-bg)'
-            : 'transparent',
-          backdropFilter: scrolled ? 'blur(16px)' : 'none',
-          WebkitBackdropFilter: scrolled ? 'blur(16px)' : 'none',
-          borderBottom: scrolled
-            ? '1px solid var(--navbar-border)'
-            : '1px solid transparent',
+          background: 'var(--navbar-bg)',
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
+          borderBottom: '1px solid var(--navbar-border)',
           boxShadow: scrolled ? 'var(--shadow-sm)' : 'none',
           transition:
-            'background 300ms ease, backdrop-filter 300ms ease, border-color 300ms ease, box-shadow 300ms ease',
+            'background 300ms ease, border-color 300ms ease, box-shadow 300ms ease',
         }}
       >
         <div
@@ -191,11 +186,11 @@ export function Navbar() {
             {/* First name */}
             <span
               style={{
-                fontFamily: 'var(--font-display)',
+                fontFamily: 'var(--font-hero)',
                 fontSize: '1.125rem',
                 fontWeight: 800,
                 letterSpacing: '-0.025em',
-                background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+                background: 'linear-gradient(135deg, var(--hero-accent), var(--hero-accent2))',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
                 backgroundClip: 'text',
@@ -262,11 +257,11 @@ export function Navbar() {
                 width: '38px',
                 height: '38px',
                 borderRadius: '10px',
-                background: scrolled ? 'var(--surface)' : 'rgba(99,102,241,0.08)',
-                border: `1px solid ${scrolled ? 'var(--border)' : 'rgba(99,102,241,0.2)'}`,
-                color: isDark ? '#fbbf24' : 'var(--color-primary-500)',
+                background: 'var(--hero-glass)',
+                border: '1px solid var(--hero-line)',
+                color: isDark ? '#fbbf24' : 'var(--hero-accent)',
                 cursor: 'pointer',
-                transition: 'background 200ms, border-color 200ms',
+                transition: 'background 200ms, border-color 200ms, color 200ms',
               }}
             >
               <AnimatePresence mode="wait" initial={false}>

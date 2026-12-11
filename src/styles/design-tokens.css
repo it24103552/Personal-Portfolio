@@ -115,6 +115,7 @@
    * legibility at small sizes. Used by Vercel, Linear, Figma.
    */
   --font-sans:    'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-hero:    'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono:    'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
   --font-display: 'Inter', system-ui, sans-serif;
 
@@ -297,8 +298,22 @@
   --glass-shadow:        0 8px 32px rgba(99,102,241,0.08), inset 0 1px 0 rgba(255,255,255,0.60);
 
   /* Navbar */
-  --navbar-bg:     rgba(255,255,255,0.80);
-  --navbar-border: rgba(226,232,240,0.80);
+  --navbar-bg:     rgba(242, 243, 251, 0.78);
+  --navbar-border: rgba(70, 60, 200, 0.22);
+
+  /* Hero section theme tokens (Light) */
+  --hero-bg:               #f2f3fb;
+  --hero-glass:            rgba(255, 255, 255, 0.72);
+  --hero-line:             rgba(70, 60, 200, 0.22);
+  --hero-text:             #14172b;
+  --hero-body:             #40476a;
+  --hero-muted:            #566086;
+  --hero-accent:           #5a46e6;
+  --hero-accent2:          #0a82b3;
+  --hero-glow:             rgba(90, 70, 230, 0.16);
+  --hero-grid-line:        rgba(70, 60, 200, 0.08);
+  --hero-btn-primary-text: #ffffff;
+  --hero-sheen:            rgba(90, 70, 230, 0.14);
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -308,7 +323,8 @@
    Explicit class gives the user a toggle independent of OS setting.
    ThemeContext handles syncing with OS preference on first load.
    ════════════════════════════════════════════════════════════════ */
-.dark {
+.dark,
+[data-theme='dark'] {
   color-scheme: dark;
 
   --bg:           #020617;
@@ -355,6 +371,20 @@
   --glass-border-subtle: rgba(255,255,255,0.04);
   --glass-shadow:        0 8px 32px rgba(0,0,0,0.40), inset 0 1px 0 rgba(255,255,255,0.06);
 
-  --navbar-bg:     rgba(2,6,23,0.85);
-  --navbar-border: rgba(30,41,59,0.80);
+  --navbar-bg:     rgba(5, 6, 15, 0.72);
+  --navbar-border: rgba(140, 150, 255, 0.24);
+
+  /* Hero section theme tokens (Dark) */
+  --hero-bg:               #05060f;
+  --hero-glass:            rgba(16, 20, 44, 0.62);
+  --hero-line:             rgba(140, 150, 255, 0.24);
+  --hero-text:             #f2f4ff;
+  --hero-body:             #bdc5e6;
+  --hero-muted:            #93a0c9;
+  --hero-accent:           #8f7bff;
+  --hero-accent2:          #3fe0ff;
+  --hero-glow:             rgba(110, 90, 255, 0.26);
+  --hero-grid-line:        rgba(140, 150, 255, 0.075);
+  --hero-btn-primary-text: #05060f;
+  --hero-sheen:            rgba(255, 255, 255, 0.15);
 }
