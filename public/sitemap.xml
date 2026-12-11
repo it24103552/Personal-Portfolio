@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  sitemap.xml
+  ─────────────────────────────────────────────────────────────
+  Static sitemap for Madushan A.H.K. Portfolio.
+  Replace "madushan-ahk.vercel.app" with your final production domain once deployed.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+  <!-- Homepage -->
+  <url>
+    <loc>https://madushan-ahk.vercel.app/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+
+  <!-- Projects Overview -->
+  <url>
+    <loc>https://madushan-ahk.vercel.app/projects</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- Project Case Study — Wildlife Safari Trip Management System -->
+  <url>
+    <loc>https://madushan-ahk.vercel.app/projects/safari</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Project Case Study — Online Apparel Web System -->
+  <url>
+    <loc>https://madushan-ahk.vercel.app/projects/apparel-web</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Project Case Study — Online Apparel Mobile Application -->
+  <url>
+    <loc>https://madushan-ahk.vercel.app/projects/apparel-mobile</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Project Case Study — Toxic Comment Classification -->
+  <url>
+    <loc>https://madushan-ahk.vercel.app/projects/toxic-comment-classification</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Project Case Study — Construction Work Manager -->
+  <url>
+    <loc>https://madushan-ahk.vercel.app/projects/work-manager</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+</urlset>

@@ -1,0 +1,360 @@
+/*
+ * design-tokens.css
+ * ─────────────────────────────────────────────────────────────
+ * The single source of truth for every visual primitive.
+ *
+ * WHY a separate file from globals.css?
+ * globals.css is architectural (Tailwind import, layer rules, resets).
+ * This file owns raw values only — imported by globals.css at the top.
+ * Separation of concerns: update a color here without touching resets.
+ *
+ * Structure:
+ *   §1 @theme   — Tailwind v4 compile-time tokens (generate utility classes)
+ *   §2 :root    — Runtime CSS vars (light mode defaults, theme-swappable)
+ *   §3 .dark    — Dark mode overrides (only what changes)
+ */
+
+/* ════════════════════════════════════════════════════════════════
+   §1  TAILWIND @THEME TOKENS
+   These generate Tailwind utility classes at compile time:
+     --color-primary-500  →  bg-primary-500, text-primary-500, border-primary-500
+     --font-sans          →  font-sans
+     --radius-lg          →  rounded-lg
+   WHY @theme not :root? Tailwind v4 scans @theme specifically to
+   emit utility classes. :root vars are runtime-only, invisible to
+   Tailwind's class generator.
+   ════════════════════════════════════════════════════════════════ */
+@theme {
+
+  /* ── §1.1  Brand Color Palette ──────────────────────────────
+   * Primary: Indigo (cool, technical, premium, trustworthy)
+   * Secondary: Violet (creative accent, gradient partner)
+   * Accent: Sky Blue (links, focus, interactive highlights)
+   *
+   * WHY Indigo + Violet?
+   * Together they span a tight hue range (260°–280°) which reads
+   * cohesive. The gradient from indigo to violet feels dynamic
+   * without being chaotic. Used in >90% of premium tech portfolios
+   * for exactly this reason — it signals craft.
+   */
+
+  /* Primary — Indigo */
+  --color-primary-50:  #eef2ff;
+  --color-primary-100: #e0e7ff;
+  --color-primary-200: #c7d2fe;
+  --color-primary-300: #a5b4fc;
+  --color-primary-400: #818cf8;
+  --color-primary-500: #6366f1;   /* main action color */
+  --color-primary-600: #4f46e5;   /* hover state */
+  --color-primary-700: #4338ca;   /* active/pressed state */
+  --color-primary-800: #3730a3;
+  --color-primary-900: #312e81;
+  --color-primary-950: #1e1b4b;   /* dark surface tint */
+
+  /* Secondary — Violet */
+  --color-secondary-300: #c4b5fd;
+  --color-secondary-400: #a78bfa;
+  --color-secondary-500: #8b5cf6;  /* accent highlights */
+  --color-secondary-600: #7c3aed;
+  --color-secondary-700: #6d28d9;
+  --color-secondary-800: #5b21b6;
+
+  /* Accent — Sky (used sparingly: links, focus rings, badges) */
+  --color-accent-300: #7dd3fc;
+  --color-accent-400: #38bdf8;
+  --color-accent-500: #0ea5e9;
+  --color-accent-600: #0284c7;
+
+  /* Semantic — Emerald (success states) */
+  --color-success-100: #d1fae5;
+  --color-success-400: #34d399;
+  --color-success-500: #10b981;
+  --color-success-600: #059669;
+  --color-success-700: #047857;
+
+  /* Semantic — Amber (warnings) */
+  --color-warning-100: #fef3c7;
+  --color-warning-400: #fbbf24;
+  --color-warning-500: #f59e0b;
+  --color-warning-600: #d97706;
+
+  /* Semantic — Rose (errors/danger) */
+  --color-danger-100:  #ffe4e6;
+  --color-danger-400:  #fb7185;
+  --color-danger-500:  #f43f5e;
+  --color-danger-600:  #e11d48;
+
+  /* Neutral — Slate (backgrounds, borders, body text)
+   * WHY Slate not Gray? Slate has a subtle cool-blue cast that
+   * pairs harmoniously with our indigo/violet brand palette.
+   * Pure gray would feel disconnected. */
+  --color-slate-50:  #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-slate-950: #020617;
+
+  /* Surface aliases — for Tailwind bg-surface, bg-surface-dark */
+  --color-surface:             #f8fafc;
+  --color-surface-raised:      #f1f5f9;
+  --color-surface-dark:        #0f172a;
+  --color-surface-dark-raised: #1e293b;
+
+  /* ── §1.2  Typography ───────────────────────────────────────
+   * Font families: Inter for UI (clean, neutral, highly legible at
+   * small sizes), JetBrains Mono for code (designer's choice for
+   * programming fonts).
+   * WHY Inter? It was designed specifically for computer screens —
+   * unique features like slanted zero and tall x-height maximize
+   * legibility at small sizes. Used by Vercel, Linear, Figma.
+   */
+  --font-sans:    'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono:    'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+  --font-display: 'Inter', system-ui, sans-serif;
+
+  /* Fluid type sizes — use clamp() in @layer base for actual heading sizes.
+   * Named sizes here for utility class parity (text-xs, text-sm, etc.) */
+  --text-xs:   0.75rem;    /* 12px — labels, captions */
+  --text-sm:   0.875rem;   /* 14px — secondary UI text */
+  --text-base: 1rem;       /* 16px — body copy */
+  --text-lg:   1.125rem;   /* 18px — lead paragraph */
+  --text-xl:   1.25rem;    /* 20px — card headings */
+  --text-2xl:  1.5rem;     /* 24px — section sub-heads */
+  --text-3xl:  1.875rem;   /* 30px — h3 */
+  --text-4xl:  2.25rem;    /* 36px — h2 */
+  --text-5xl:  3rem;       /* 48px — h1 desktop */
+  --text-6xl:  3.75rem;    /* 60px — hero desktop */
+  --text-7xl:  4.5rem;     /* 72px — hero large */
+
+  /* Line heights */
+  --leading-none:    1;
+  --leading-tight:   1.2;   /* headings */
+  --leading-snug:    1.375;
+  --leading-normal:  1.5;
+  --leading-relaxed: 1.625;
+  --leading-loose:   1.75;
+  --leading-body:    1.7;   /* optimal for reading paragraphs */
+
+  /* Letter spacing */
+  --tracking-tighter: -0.05em;  /* large display headings */
+  --tracking-tight:   -0.025em; /* h2, h3 */
+  --tracking-normal:   0em;
+  --tracking-wide:     0.025em;
+  --tracking-wider:    0.05em;
+  --tracking-widest:   0.1em;   /* overline labels, all-caps */
+
+  /* ── §1.3  Spacing System ────────────────────────────────────
+   * Base unit: 4px (0.25rem) — the industry standard 4pt grid.
+   * WHY 4px? Every step multiplies cleanly: 4, 8, 12, 16, 24, 32,
+   * 48, 64 — values that pixel-snap on all device densities.
+   * Additional semantic aliases for section-level decisions.
+   */
+  --spacing-section: clamp(4rem, 8vw, 8rem);  /* fluid vertical rhythm */
+  --spacing-content: clamp(1rem, 5vw, 6rem);   /* fluid horizontal padding */
+  --spacing-gap:     clamp(1.5rem, 3vw, 3rem); /* between grid items */
+
+  /* ── §1.4  Border Radius Scale ──────────────────────────────
+   * A deliberate 7-step scale. Each step has a purpose:
+   * sm   (6px)   → chip labels, tight badges, monospace tags
+   * md   (12px)  → input fields, small cards
+   * lg   (16px)  → standard cards and modals (the default card radius)
+   * xl   (24px)  → large cards, drawers, feature panels
+   * 2xl  (32px)  → hero-level containers, showcase cards
+   * 3xl  (40px)  → pill-shaped large containers
+   * full (9999px) → circles, pill buttons, avatar rings
+   */
+  --radius-sm:   0.375rem;  /* 6px  */
+  --radius-md:   0.75rem;   /* 12px */
+  --radius-lg:   1rem;      /* 16px */
+  --radius-xl:   1.5rem;    /* 24px */
+  --radius-2xl:  2rem;      /* 32px */
+  --radius-3xl:  2.5rem;    /* 40px */
+  --radius-full: 9999px;
+
+  /* ── §1.5  Container Sizes ───────────────────────────────────
+   * Named max-widths for consistent layout across all pages.
+   * WHY max-width + margin:auto over CSS Grid columns?
+   * Simpler mental model, works without a grid parent, and
+   * scales predictably with prose content using --container-prose.
+   */
+  --container-xs:    20rem;  /* 320px  */
+  --container-sm:    36rem;  /* 576px  */
+  --container-md:    48rem;  /* 768px  */
+  --container-lg:    64rem;  /* 1024px */
+  --container-xl:    80rem;  /* 1280px — default page max-width */
+  --container-2xl:   90rem;  /* 1440px */
+  --container-prose: 65ch;   /* reading width: ~65 characters */
+
+  /* ── §1.6  Breakpoints ───────────────────────────────────────
+   * Mirrors Tailwind defaults so @container and media queries align.
+   * Source of truth for the TypeScript BREAKPOINTS constant.
+   */
+  --breakpoint-xs:  20rem;   /* 320px  */
+  --breakpoint-sm:  36rem;   /* 576px  */
+  --breakpoint-md:  48rem;   /* 768px  */
+  --breakpoint-lg:  64rem;   /* 1024px */
+  --breakpoint-xl:  80rem;   /* 1280px */
+  --breakpoint-2xl: 96rem;   /* 1536px */
+
+  /* ── §1.7  Animation Durations & Easing ─────────────────────
+   * 5 durations: instant → fast → normal → slow → slower
+   * WHY these exact values?
+   * fast (150ms): hover/focus micro-interactions — snappy, not jarring
+   * normal (300ms): open/close transitions — perceptible but not slow
+   * slow (600ms): entry animations — gives eye time to track
+   * The spring easing cubic-bezier(0.16, 1, 0.3, 1) is Framer Motion's
+   * "spring" — feels physical, high-end, and matches the motion library.
+   */
+  --duration-instant: 0ms;
+  --duration-fast:    150ms;
+  --duration-normal:  300ms;
+  --duration-slow:    600ms;
+  --duration-slower:  900ms;
+
+  --ease-linear:  linear;
+  --ease-in:      cubic-bezier(0.4, 0, 1, 1);
+  --ease-out:     cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out:  cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring:  cubic-bezier(0.16, 1, 0.3, 1);    /* primary easing — all reveals */
+  --ease-bounce:  cubic-bezier(0.34, 1.56, 0.64, 1); /* playful overshoot */
+  --ease-smooth:  cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   §2  RUNTIME CSS CUSTOM PROPERTIES — LIGHT MODE
+   These are NOT read by Tailwind. They are referenced directly
+   in CSS via var(--shadow-md), var(--glass-bg), etc.
+   WHY runtime vars? They can be overridden at runtime when the
+   .dark class is toggled, enabling instant theme switching without
+   a React re-render of every styled component.
+   ════════════════════════════════════════════════════════════════ */
+:root {
+  color-scheme: light;
+
+  /* Backgrounds — 3 levels of depth */
+  --bg:           #ffffff;
+  --bg-secondary: #f8fafc;
+  --bg-tertiary:  #f1f5f9;
+
+  /* Surfaces — elevated areas like cards and panels */
+  --surface:         #f1f5f9;
+  --surface-raised:  #ffffff;
+  --surface-overlay: rgba(241, 245, 249, 0.95);
+
+  /* Borders — 4 levels: subtle → default → strong → brand */
+  --border:        #e2e8f0;
+  --border-subtle: #f1f5f9;
+  --border-strong: #cbd5e1;
+  --border-brand:  #6366f1;
+
+  /* Text — 5 semantic levels */
+  --text-primary:   #0f172a;   /* headings, high-emphasis */
+  --text-secondary: #475569;   /* body copy */
+  --text-muted:     #94a3b8;   /* placeholders, de-emphasized */
+  --text-inverse:   #ffffff;   /* text on dark/brand surfaces */
+  --text-brand:     #6366f1;   /* branded inline text */
+  --text-disabled:  #cbd5e1;
+
+  /* Gradients */
+  --gradient-brand:     linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  --gradient-brand-alt: linear-gradient(135deg, #818cf8 0%, #a78bfa 100%);
+  --gradient-hero:      linear-gradient(135deg, #020617 0%, #1e1b4b 50%, #020617 100%);
+  --gradient-card:      linear-gradient(135deg, rgba(99,102,241,0.05) 0%, rgba(139,92,246,0.05) 100%);
+  --gradient-glow:      radial-gradient(ellipse at center, rgba(99,102,241,0.15) 0%, transparent 70%);
+  --gradient-shimmer:   linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%);
+
+  /* Box shadows — 6 elevation levels
+   * WHY multiple shadow layers (comma-separated)?
+   * Two-layer shadows (key + fill) look more realistic and premium
+   * than a single blurred shadow. The pattern comes from Material Design. */
+  --shadow-sm:    0 1px 2px 0 rgba(0,0,0,0.05);
+  --shadow-md:    0 4px 6px -1px rgba(0,0,0,0.10), 0 2px 4px -2px rgba(0,0,0,0.10);
+  --shadow-lg:    0 10px 15px -3px rgba(0,0,0,0.10), 0 4px 6px -4px rgba(0,0,0,0.10);
+  --shadow-xl:    0 20px 25px -5px rgba(0,0,0,0.10), 0 8px 10px -6px rgba(0,0,0,0.10);
+  --shadow-2xl:   0 25px 50px -12px rgba(0,0,0,0.25);
+  --shadow-inner: inset 0 2px 4px 0 rgba(0,0,0,0.05);
+
+  /* Brand glow shadows — the "hero" element treatment */
+  --shadow-glow:        0 0 40px rgba(99,102,241,0.15);
+  --shadow-glow-strong: 0 0 60px rgba(99,102,241,0.30);
+  --shadow-glow-violet: 0 0 40px rgba(139,92,246,0.20);
+
+  /* Glassmorphism system
+   * WHY CSS vars for glass? Light mode glass uses high-opacity white;
+   * dark mode uses translucent dark slate. Centralizing here means
+   * all glass components automatically adapt without any JS logic.
+   */
+  --glass-bg:            rgba(255,255,255,0.60);
+  --glass-bg-strong:     rgba(255,255,255,0.80);
+  --glass-border:        rgba(255,255,255,0.50);
+  --glass-border-subtle: rgba(255,255,255,0.20);
+  --glass-shadow:        0 8px 32px rgba(99,102,241,0.08), inset 0 1px 0 rgba(255,255,255,0.60);
+
+  /* Navbar */
+  --navbar-bg:     rgba(255,255,255,0.80);
+  --navbar-border: rgba(226,232,240,0.80);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   §3  DARK MODE OVERRIDES
+   Only values that change are listed — no duplication.
+   WHY .dark on <html> not prefers-color-scheme?
+   Explicit class gives the user a toggle independent of OS setting.
+   ThemeContext handles syncing with OS preference on first load.
+   ════════════════════════════════════════════════════════════════ */
+.dark {
+  color-scheme: dark;
+
+  --bg:           #020617;
+  --bg-secondary: #0f172a;
+  --bg-tertiary:  #1e293b;
+
+  --surface:         #1e293b;
+  --surface-raised:  #0f172a;
+  --surface-overlay: rgba(15,23,42,0.95);
+
+  --border:        #1e293b;
+  --border-subtle: #0f172a;
+  --border-strong: #334155;
+  --border-brand:  #818cf8;
+
+  --text-primary:   #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted:     #475569;
+  --text-inverse:   #0f172a;
+  --text-brand:     #818cf8;
+  --text-disabled:  #334155;
+
+  --gradient-hero:     linear-gradient(135deg, #020617 0%, #1e1b4b 50%, #020617 100%);
+  --gradient-card:     linear-gradient(135deg, rgba(99,102,241,0.08) 0%, rgba(139,92,246,0.08) 100%);
+  --gradient-shimmer:  linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.06) 50%, transparent 100%);
+
+  /* Heavier shadows in dark — more opacity needed for definition */
+  --shadow-sm:    0 1px 2px 0 rgba(0,0,0,0.30);
+  --shadow-md:    0 4px 6px -1px rgba(0,0,0,0.40), 0 2px 4px -2px rgba(0,0,0,0.30);
+  --shadow-lg:    0 10px 15px -3px rgba(0,0,0,0.50), 0 4px 6px -4px rgba(0,0,0,0.40);
+  --shadow-xl:    0 20px 25px -5px rgba(0,0,0,0.60), 0 8px 10px -6px rgba(0,0,0,0.50);
+  --shadow-2xl:   0 25px 50px -12px rgba(0,0,0,0.70);
+  --shadow-inner: inset 0 2px 4px 0 rgba(0,0,0,0.40);
+
+  /* Vivid glows are the signature of a high-quality dark-mode UI */
+  --shadow-glow:        0 0 40px rgba(99,102,241,0.25);
+  --shadow-glow-strong: 0 0 60px rgba(99,102,241,0.45);
+  --shadow-glow-violet: 0 0 40px rgba(139,92,246,0.35);
+
+  /* Dark glass: semi-opaque dark slate, subtle bright border */
+  --glass-bg:            rgba(15,23,42,0.70);
+  --glass-bg-strong:     rgba(2,6,23,0.90);
+  --glass-border:        rgba(255,255,255,0.08);
+  --glass-border-subtle: rgba(255,255,255,0.04);
+  --glass-shadow:        0 8px 32px rgba(0,0,0,0.40), inset 0 1px 0 rgba(255,255,255,0.06);
+
+  --navbar-bg:     rgba(2,6,23,0.85);
+  --navbar-border: rgba(30,41,59,0.80);
+}

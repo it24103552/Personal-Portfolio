@@ -1,0 +1,71 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Production build outputs
+dist/
+dist-ssr/
+build/
+coverage/
+
+# Environment variables (never commit real secrets)
+.env
+.env.local
+.env.development
+.env.development.local
+.env.test
+.env.test.local
+.env.production
+.env.production.local
+.env.*.local
+!.env.example
+
+# Sensitive credentials and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+
+# Editor and IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# TypeScript, Vite, and temporary artifacts
+*.tsbuildinfo
+.vite/
+tmp/
+temp/
+*.tmp
+*.local
+
+# Private local personal data (public app uses src/data/publicProfile.ts)
+src/data/personalInfo.ts
+
+# Internal audit reports, personal notes, and design references
+PORTFOLIO_AUDIT_REPORT.md
+PORTFOLIO_FINAL_READINESS_REPORT.md
+documents/
+docs/references/
+
+docs/references/
