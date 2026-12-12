@@ -1,136 +1,123 @@
 /**
- * src/components/sections/Journey/JourneySection.tsx — Section Organism
+ * src/components/sections/Journey/JourneySection.tsx
  * ─────────────────────────────────────────────────────────────
- * Combines Education, Certifications, and Experience into a unified,
- * professional timeline and progression showcase.
- *
- * Architecture:
- *   1. Section Heading (My Journey + Subtitle)
- *   2. Sticky Sub-Navigation (optional recruiter jump bar)
- *   3. Vertical Timeline (Desktop center alternating / Mobile single column)
- *   4. Dedicated Education Section (SLIIT BSc Hons IT card)
- *   5. Certifications Grid (with disabled View Certificate buttons)
- *   6. Achievements Grid (animated CountUp stats)
- *   7. Currently Learning Grid (Flutter, Supabase, AI-assisted Dev, etc.)
- *   8. What's Next Roadmap Grid (Internship, Open source, SaaS, etc.)
+ * Redesigned My Journey section with:
+ *   - Whole-heading gradient "My Journey" + existing subtitle
+ *   - Centered glass segmented tab bar with sliding highlight thumb
+ *     and live mono counts for all 5 tabs (Timeline, Education,
+ *     Certifications, Achievements, Roadmap)
+ *   - Unified scroll-reactive timeline (spine fill, glowing orb,
+ *     lit nodes, pulsing in-progress ring, dashed planned nodes)
+ *   - Single data source (`src/data/journey.ts`)
  */
 
+import { useEffect, useMemo, useState } from 'react';
 import { SECTION_IDS } from '@/constants';
-import { SectionHeading } from '@/components/ui/SectionHeading';
-import { SectionHeader } from './SectionHeader';
+import { JOURNEY_TABS, journeyEntries } from '@/data/journey';
+import type { JourneyTabId } from '@/types/journey.types';
 import { JourneyNav } from './JourneyNav';
 import { Timeline } from './Timeline';
-import { EducationCard } from './EducationCard';
-import { CertificateCard } from './CertificateCard';
-import { AchievementCard } from './AchievementCard';
-import { GoalCard } from './GoalCard';
+import './Journey.css';
 
-import {
-  journeyTimelineEvents,
-  journeyEducationData,
-  journeyCertificationsData,
-  journeyAchievementsData,
-  journeyCurrentGoals,
-} from '@/data/journey';
+const HASH_TO_TAB: Record<string, JourneyTabId> = {
+  '#journey-timeline': 'timeline',
+  '#journey-education': 'education',
+  '#education': 'education',
+  '#journey-certifications': 'certifications',
+  '#journey-achievements': 'achievements',
+  '#journey-goals': 'roadmap',
+  '#journey-roadmap': 'roadmap',
+};
 
 export function JourneySection() {
+  const [activeTab, setActiveTab] = useState<JourneyTabId>('timeline');
+
+  // Support deep links like #education or #journey-achievements
+  useEffect(() => {
+    const syncFromHash = () => {
+      const mapped = HASH_TO_TAB[window.location.hash];
+      if (mapped) {
+        setActiveTab(mapped);
+      }
+    };
+
+    syncFromHash();
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
+  }, []);
+
+  const tabsWithEntries = useMemo(
+    () =>
+      JOURNEY_TABS.map((tab) => ({
+        ...tab,
+        entries: journeyEntries.filter(tab.filter),
+      })),
+    []
+  );
+
+  const navTabs = useMemo(
+    () =>
+      tabsWithEntries.map((tab) => ({
+        id: tab.id,
+        label: tab.label,
+        count: tab.entries.length,
+      })),
+    [tabsWithEntries]
+  );
+
+  const currentTab =
+    tabsWithEntries.find((tab) => tab.id === activeTab) ?? tabsWithEntries[0];
+
   return (
     <section
       id={SECTION_IDS.journey}
-      aria-label="My Journey and Software Development Timeline"
-      className="section-container relative overflow-hidden"
+      aria-labelledby="journey-section-heading"
+      className="journey-section"
     >
-      {/* Compatibility anchors for old navigation links (#experience / #education) */}
+      {/* Compatibility anchors for existing navigation links (#experience / #education) */}
       <span id={SECTION_IDS.experience} className="sr-only" />
+      <span id={SECTION_IDS.education} className="sr-only" />
 
-      {/* Background Decorative Mesh Glows */}
-      <div
-        aria-hidden="true"
-        className="absolute top-1/4 left-0 w-96 h-96 rounded-full pointer-events-none opacity-20 blur-3xl -z-10"
-        style={{
-          background: 'radial-gradient(circle, rgba(99,102,241,0.3) 0%, transparent 70%)',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="absolute bottom-1/4 right-0 w-96 h-96 rounded-full pointer-events-none opacity-20 blur-3xl -z-10"
-        style={{
-          background: 'radial-gradient(circle, rgba(139,92,246,0.3) 0%, transparent 70%)',
-        }}
-      />
-
-      {/* ── 1. Main Section Title ──────────────────────────────── */}
-      <SectionHeading
-        overline="PROGRESSION & GROWTH"
-        title={
-          <>
-            My <span className="gradient-text">Journey</span>
-          </>
-        }
-        description="A timeline of my education, certifications and software development journey."
-      />
-
-      {/* ── 2. Sticky Sub-Navigation ───────────────────────────── */}
-      <JourneyNav />
-
-      {/* ── 3. Timeline Subsection ─────────────────────────────── */}
-      <div id="journey-timeline" className="mb-20 md:mb-28 scroll-mt-28">
-        <Timeline events={journeyTimelineEvents} />
+      {/* Subtle ambient background glows */}
+      <div className="journey-ambient" aria-hidden="true">
+        <div className="journey-ambient-orb journey-ambient-orb--top" />
+        <div className="journey-ambient-orb journey-ambient-orb--bottom" />
       </div>
 
-      {/* ── 4. Dedicated Education Subsection ──────────────────── */}
-      <div id="journey-education" className="mb-20 md:mb-28 scroll-mt-28">
-        <span id={SECTION_IDS.education} className="sr-only" />
-        <SectionHeader
-          overline="ACADEMIC FOUNDATION"
-          title="Education"
-          subtitle="Building a rigorous theoretical and practical computer science foundation."
-        />
-        <div className="max-w-4xl mx-auto">
-          <EducationCard data={journeyEducationData} />
-        </div>
-      </div>
+      <div className="journey-container">
+        {/* ── 1. Section Header ────────────────────────────────── */}
+        <header className="journey-header">
+          <h2 id="journey-section-heading" className="journey-heading">
+            My Journey
+          </h2>
+          <p className="journey-subtitle">
+            A timeline of my education, certifications and software development journey.
+          </p>
+        </header>
 
-      {/* ── 5. Certifications Subsection ───────────────────────── */}
-      <div id="journey-certifications" className="mb-20 md:mb-28 scroll-mt-28">
-        <SectionHeader
-          overline="VERIFIED CREDENTIALS"
-          title="Certifications"
-          subtitle="Formal institutional training programs and communication credentials."
+        {/* ── 2. Centered Glass Segmented Control ──────────────── */}
+        <JourneyNav
+          tabs={navTabs}
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
         />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
-          {journeyCertificationsData.map((cert, idx) => (
-            <CertificateCard key={cert.id} certificate={cert} index={idx} />
-          ))}
-        </div>
-      </div>
 
-      {/* ── 6. Achievements Subsection ─────────────────────────── */}
-      <div id="journey-achievements" className="mb-20 md:mb-28 scroll-mt-28">
-        <SectionHeader
-          overline="MILESTONES"
-          title="Achievements"
-          subtitle="Quantifiable progress across projects, technologies, and mindset."
-        />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 max-w-6xl mx-auto">
-          {journeyAchievementsData.map((ach, idx) => (
-            <AchievementCard key={ach.id} achievement={ach} index={idx} />
-          ))}
-        </div>
-      </div>
-
-      {/* ── 7. Currently Learning Subsection ───────────────────── */}
-      <div id="journey-goals" className="mb-20 md:mb-28 scroll-mt-28">
-        <SectionHeader
-          overline="CONTINUOUS GROWTH"
-          title="Currently Learning"
-          subtitle="Modern frameworks, backend architectures, and AI development paradigms."
-        />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-          {journeyCurrentGoals.map((goal, idx) => (
-            <GoalCard key={goal.id} goal={goal} index={idx} variant="learning" />
-          ))}
-        </div>
+        {/* ── 3. Active Tab Panel ──────────────────────────────── */}
+        {currentTab && (
+          <div
+            id={`journey-panel-${currentTab.id}`}
+            role="tabpanel"
+            aria-labelledby={`journey-tab-${currentTab.id}`}
+            className="journey-panel"
+          >
+            {/* Keyed by tab ID so switching tabs re-renders the list and replays entrance */}
+            <Timeline
+              key={currentTab.id}
+              entries={currentTab.entries}
+              tabId={currentTab.id}
+            />
+          </div>
+        )}
       </div>
     </section>
   );

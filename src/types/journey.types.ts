@@ -1,12 +1,114 @@
 /**
  * src/types/journey.types.ts
  * ─────────────────────────────────────────────────────────────
- * TypeScript definitions for the comprehensive Journey section.
- * Covers Timeline events, Education, Certifications, Achievements,
- * Currently Learning goals, and Future Roadmap goals.
+ * TypeScript definitions for the Journey section.
+ * Covers the unified JourneyEntry model as well as the structured
+ * domain interfaces for Timeline, Education, Certifications,
+ * Achievements, Currently Learning, and Future Roadmap goals.
  */
 
-export type TimelineCategory = 'Certificate' | 'Project' | 'Machine Learning' | 'Education' | 'Experience';
+export type TimelineCategory =
+  | 'Certificate'
+  | 'Project'
+  | 'Machine Learning'
+  | 'Education'
+  | 'Experience';
+
+export type JourneyTabId =
+  | 'timeline'
+  | 'education'
+  | 'certifications'
+  | 'achievements'
+  | 'roadmap';
+
+export type JourneyEntryType =
+  | 'education'
+  | 'certificate'
+  | 'project'
+  | 'machine-learning'
+  | 'achievement'
+  | 'learning'
+  | 'roadmap';
+
+export type JourneyIconName =
+  | 'graduation-cap'
+  | 'award'
+  | 'book'
+  | 'code'
+  | 'shopping-bag'
+  | 'smartphone'
+  | 'cpu'
+  | 'layers'
+  | 'folder'
+  | 'terminal'
+  | 'compass'
+  | 'trending-up'
+  | 'database'
+  | 'briefcase'
+  | 'git-pull-request'
+  | 'cloud'
+  | 'calendar'
+  | 'map-pin'
+  | 'check-circle'
+  | 'clock'
+  | 'star'
+  | (string & {});
+
+export interface JourneyCredentialAction {
+  buttonText: string;
+  disabled: boolean;
+  statusText: string;
+  credentialUrl?: string;
+}
+
+export interface JourneyMetric {
+  numericValue?: number;
+  displayValue?: string;
+  suffix?: string;
+}
+
+export interface JourneyEntry {
+  /** Unique ID for React keys and DOM references */
+  id: string;
+  /** Canonical entry type used for tab filtering and colour accents */
+  type: JourneyEntryType;
+  /** Human-readable label shown inside the type pill */
+  typeLabel: string;
+  /** Icon identifier rendered on the timeline node and type pill */
+  icon: JourneyIconName;
+  /** Year or timeframe pill text (optional for undated items) */
+  year?: string;
+  /** Primary card heading */
+  title: string;
+  /** Institution, issuer, project scope, or category */
+  organisation: string;
+  /** Body description text */
+  description: string;
+  /** Optional list of technology chips */
+  technologies?: string[];
+  /** Optional status pill text (e.g., 'In Progress', 'High Priority') */
+  status?: string;
+  /** Whether the entry is part of the main Timeline tab */
+  inTimeline?: boolean;
+  /** Whether the node should display the pulsing amber ring */
+  inProgress?: boolean;
+  /** Whether the item is a planned future roadmap item (dashed, unlit node) */
+  planned?: boolean;
+  /** Optional bulleted highlights (Education) */
+  highlights?: string[];
+  /** Optional supplementary metadata tags (e.g., location, expected graduation) */
+  meta?: string[];
+  /** Optional certificate action and status shown on the Certifications tab */
+  credentialAction?: JourneyCredentialAction;
+  /** Optional achievement metric shown on the Achievements tab */
+  metric?: JourneyMetric;
+}
+
+export interface JourneyTabDefinition {
+  id: JourneyTabId;
+  label: string;
+  filter: (entry: JourneyEntry) => boolean;
+}
 
 export interface TimelineEvent {
   /** Unique ID for React keys and tracking */
