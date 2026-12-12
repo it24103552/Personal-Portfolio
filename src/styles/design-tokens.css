@@ -314,6 +314,35 @@
   --hero-grid-line:        rgba(70, 60, 200, 0.08);
   --hero-btn-primary-text: #ffffff;
   --hero-sheen:            rgba(90, 70, 230, 0.14);
+
+  /* Technical Skills section tokens (Light) */
+  --skills-bg:       #f2f3fb;
+  --skills-glass:    rgba(255, 255, 255, 0.74);
+  --skills-line:     rgba(70, 60, 200, 0.2);
+  --skills-nodefill: #ffffff;
+  --skills-text:     #14172b;
+  --skills-body:     #40476a;
+  --skills-muted:    #566086;
+  --skills-accent:   #5a46e6;
+  --skills-accent2:  #0a82b3;
+  --skills-glow:     rgba(90, 70, 230, 0.18);
+  --skills-level1:   #a8660a;
+  --skills-level2:   #5a46e6;
+  --skills-level3:   #0f8a5f;
+
+  /* My Journey section tokens (Light) */
+  --journey-bg:       #f2f3fb;
+  --journey-glass:    rgba(255, 255, 255, 0.76);
+  --journey-line:     rgba(70, 60, 200, 0.2);
+  --journey-nodefill: #ffffff;
+  --journey-text:     #14172b;
+  --journey-body:     #40476a;
+  --journey-muted:    #566086;
+  --journey-accent:   #5a46e6;
+  --journey-accent2:  #0a82b3;
+  --journey-glow:     rgba(90, 70, 230, 0.18);
+  --journey-amber:    #a8660a;
+  --journey-green:    #0f8a5f;
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -387,4 +416,33 @@
   --hero-grid-line:        rgba(140, 150, 255, 0.075);
   --hero-btn-primary-text: #05060f;
   --hero-sheen:            rgba(255, 255, 255, 0.15);
+
+  /* Technical Skills section tokens (Dark) */
+  --skills-bg:       #05060f;
+  --skills-glass:    rgba(16, 20, 44, 0.62);
+  --skills-line:     rgba(140, 150, 255, 0.24);
+  --skills-nodefill: #121936;
+  --skills-text:     #f2f4ff;
+  --skills-body:     #bdc5e6;
+  --skills-muted:    #93a0c9;
+  --skills-accent:   #8f7bff;
+  --skills-accent2:  #3fe0ff;
+  --skills-glow:     rgba(110, 90, 255, 0.26);
+  --skills-level1:   #f5b94a;
+  --skills-level2:   #9a8cff;
+  --skills-level3:   #4fd6a0;
+
+  /* My Journey section tokens (Dark) */
+  --journey-bg:       #05060f;
+  --journey-glass:    rgba(16, 20, 44, 0.66);
+  --journey-line:     rgba(140, 150, 255, 0.24);
+  --journey-nodefill: #121936;
+  --journey-text:     #f2f4ff;
+  --journey-body:     #bdc5e6;
+  --journey-muted:    #93a0c9;
+  --journey-accent:   #8f7bff;
+  --journey-accent2:  #3fe0ff;
+  --journey-glow:     rgba(110, 90, 255, 0.26);
+  --journey-amber:    #f5b94a;
+  --journey-green:    #4fd6a0;
 }

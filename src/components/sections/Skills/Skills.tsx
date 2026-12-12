@@ -1,205 +1,236 @@
 /**
  * Skills.tsx — Section Organism
  * ─────────────────────────────────────────────────────────────
- * Showcases the full technical stack organised by category.
+ * Futuristic interactive Technical Skills section:
+ *   1. Gradient "Technical Skills" heading & subtitle
+ *   2. Two centered rows of combinable toggle filter chips (level + domain)
+ *      with live counts — filtering dims non-matching items without removing them
+ *   3. Split glass workbench: interactive HTML5 Canvas Skill Map + Detail Panel
+ *   4. Five domain card grids below, synced bidirectionally with the map & panel
  *
- * Layout (desktop): 2-column category grid
- * Layout (mobile):  single column
- *
- * Architecture:
- *   Skills.tsx          — section wrapper + heading
- *   SkillCategorySection — per-category header + card grid
- *   SkillCard           — individual technology card
- *
- * Data: src/data/skills.ts  (single source of truth)
+ * Uses plain React hooks, CSS custom properties, and HTML5 Canvas (no external
+ * animation libraries). Data lives solely in src/data/skills.ts.
  */
 
-import { motion } from 'framer-motion';
-import { SectionHeading } from '@/components/ui/SectionHeading';
-import { SkillCategorySection } from './SkillCategorySection';
-import { skillCategories, getSkillsByCategory } from '@/data/skills';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  skills,
+  skillCategories,
+  SKILL_LEVELS,
+  getSkillsByCategory,
+  type ProficiencyLabel,
+  type SkillCategoryKey,
+  type SkillId,
+} from '@/data/skills';
+import { useTheme } from '@/hooks/useTheme';
 import { SECTION_IDS } from '@/constants';
-import { staggerContainer, fadeInUp } from '@/lib/motion';
+import { SkillMapCanvas } from './SkillMapCanvas';
+import { SkillDetailPanel } from './SkillDetailPanel';
+import { SkillCategorySection } from './SkillCategorySection';
+import './Skills.css';
 
-/* ── Background decoration ─────────────────────────────────── */
-function SkillsMeshBackground() {
-  return (
-    <div
-      aria-hidden="true"
-      style={{
-        position: 'absolute',
-        inset: 0,
-        overflow: 'hidden',
-        pointerEvents: 'none',
-        zIndex: 0,
-      }}
-    >
-      {/* Top-right glow */}
-      <div
-        style={{
-          position: 'absolute',
-          top: '-10%',
-          right: '-5%',
-          width: '45vw',
-          height: '45vw',
-          maxWidth: '600px',
-          maxHeight: '600px',
-          background:
-            'radial-gradient(circle, rgba(139,92,246,0.12) 0%, rgba(99,102,241,0.06) 50%, transparent 70%)',
-          borderRadius: '50%',
-          filter: 'blur(60px)',
-        }}
-      />
-      {/* Bottom-left glow */}
-      <div
-        style={{
-          position: 'absolute',
-          bottom: '0%',
-          left: '-5%',
-          width: '40vw',
-          height: '40vw',
-          maxWidth: '500px',
-          maxHeight: '500px',
-          background:
-            'radial-gradient(circle, rgba(99,102,241,0.08) 0%, transparent 70%)',
-          borderRadius: '50%',
-          filter: 'blur(50px)',
-        }}
-      />
-    </div>
-  );
+type LevelFilter = 'all' | ProficiencyLabel;
+type DomainFilter = 'all' | SkillCategoryKey;
+
+function usePrefersReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  return reduced;
 }
 
-/* ── Legend for proficiency badges ────────────────────────── */
-function ProficiencyLegend() {
-  const items = [
-    { label: 'Learning',    color: '#fbbf24', bg: 'rgba(251,191,36,0.10)',   border: 'rgba(251,191,36,0.30)'  },
-    { label: 'Comfortable', color: '#818cf8', bg: 'rgba(99,102,241,0.10)',   border: 'rgba(99,102,241,0.30)'  },
-    { label: 'Experienced', color: '#34d399', bg: 'rgba(52,211,153,0.10)',   border: 'rgba(52,211,153,0.30)'  },
-  ];
-
-  return (
-    <motion.div
-      variants={fadeInUp}
-      style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: '0.625rem',
-        justifyContent: 'center',
-        marginBottom: '3rem',
-      }}
-    >
-      {items.map((item) => (
-        <span
-          key={item.label}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '4px 12px',
-            borderRadius: '999px',
-            fontSize: '0.72rem',
-            fontFamily: 'var(--font-mono)',
-            fontWeight: 600,
-            letterSpacing: '0.04em',
-            color: item.color,
-            background: item.bg,
-            border: `1px solid ${item.border}`,
-          }}
-        >
-          <span
-            style={{
-              width: '7px',
-              height: '7px',
-              borderRadius: '50%',
-              background: item.color,
-              flexShrink: 0,
-            }}
-          />
-          {item.label}
-        </span>
-      ))}
-    </motion.div>
-  );
-}
-
-/* ── Main Skills section ───────────────────────────────────── */
 export function Skills() {
+  const { theme } = useTheme();
+  const reducedMotion = usePrefersReducedMotion();
+
+  const [selectedId, setSelectedId] = useState<SkillId>('js');
+  const [hoveredId, setHoveredId] = useState<SkillId | null>(null);
+  const [levelFilter, setLevelFilter] = useState<LevelFilter>('all');
+  const [domainFilter, setDomainFilter] = useState<DomainFilter>('all');
+
+  // Matching skill IDs combining both level and domain filters
+  const matchingIds = useMemo(() => {
+    const matched = new Set<SkillId>();
+    for (const s of skills) {
+      const levelOk = levelFilter === 'all' || s.proficiencyLabel === levelFilter;
+      const domainOk = domainFilter === 'all' || s.category === domainFilter;
+      if (levelOk && domainOk) matched.add(s.id);
+    }
+    return matched;
+  }, [levelFilter, domainFilter]);
+
+  // Live counts for level chips (scoped by active domain filter)
+  const levelCounts = useMemo(() => {
+    const scoped =
+      domainFilter === 'all' ? skills : skills.filter((s) => s.category === domainFilter);
+    return {
+      all: scoped.length,
+      learning: scoped.filter((s) => s.proficiencyLabel === 'learning').length,
+      comfortable: scoped.filter((s) => s.proficiencyLabel === 'comfortable').length,
+      experienced: scoped.filter((s) => s.proficiencyLabel === 'experienced').length,
+    };
+  }, [domainFilter]);
+
+  // Live counts for domain chips (scoped by active level filter)
+  const domainCounts = useMemo(() => {
+    const scoped =
+      levelFilter === 'all'
+        ? skills
+        : skills.filter((s) => s.proficiencyLabel === levelFilter);
+    const counts: Record<DomainFilter, number> = {
+      all: scoped.length,
+      languages: 0,
+      frontend: 0,
+      backend: 0,
+      database: 0,
+      tools: 0,
+    };
+    for (const s of scoped) {
+      counts[s.category] += 1;
+    }
+    return counts;
+  }, [levelFilter]);
+
   return (
     <section
       id={SECTION_IDS.skills}
       aria-labelledby="skills-heading"
-      style={{
-        position: 'relative',
-        background: 'var(--bg-secondary)',
-        paddingBlock: 'clamp(4rem, 8vw, 8rem)',
-        overflow: 'hidden',
-      }}
+      className="skills-section"
     >
-      <SkillsMeshBackground />
+      {/* Subtle indigo/cyan ambient glows */}
+      <div className="skills-ambient" aria-hidden="true">
+        <div className="skills-ambient-orb skills-ambient-orb--tl" />
+        <div className="skills-ambient-orb skills-ambient-orb--bl" />
+      </div>
 
-      <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: '-80px' }}
-        variants={staggerContainer}
-        style={{
-          position: 'relative',
-          zIndex: 1,
-          width: '100%',
-          maxWidth: '80rem',
-          marginInline: 'auto',
-          paddingInline: 'clamp(1.25rem, 5vw, 6rem)',
-        }}
-      >
-        {/* Section heading */}
-        <motion.div variants={fadeInUp}>
-          <SectionHeading
-            overline="What I Work With"
-            title={
-              <>
-                Technical{' '}
-                <span
-                  style={{
-                    background: 'linear-gradient(135deg, #6366f1 0%, #a78bfa 100%)',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                    backgroundClip: 'text',
-                  }}
+      <div className="skills-container">
+        {/* 1. Heading & Subtitle */}
+        <header className="skills-header">
+          <h2 id="skills-heading" className="skills-heading">
+            Technical Skills
+          </h2>
+          <p className="skills-subtitle">
+            Technologies I enjoy working with — organised by domain.
+          </p>
+        </header>
+
+        {/* 2. Two Centered Filter Rows (Level + Domain) */}
+        <div className="skills-filters" role="region" aria-label="Filter skills">
+          {/* Row 1: Proficiency Level Filters */}
+          <div className="skills-filter-row" role="group" aria-label="Filter by proficiency level">
+            <button
+              type="button"
+              className={`skills-chip ${levelFilter === 'all' ? 'skills-chip--active' : ''}`}
+              aria-pressed={levelFilter === 'all'}
+              onClick={() => setLevelFilter('all')}
+            >
+              <span className="skills-chip-dot skills-chip-dot--all" aria-hidden="true" />
+              <span>All</span>
+              <span className="skills-chip-count">{levelCounts.all}</span>
+            </button>
+
+            {SKILL_LEVELS.map((lvl) => {
+              const isActive = levelFilter === lvl.key;
+              return (
+                <button
+                  key={lvl.key}
+                  type="button"
+                  className={`skills-chip ${isActive ? 'skills-chip--active' : ''}`}
+                  aria-pressed={isActive}
+                  onClick={() => setLevelFilter(isActive ? 'all' : lvl.key)}
                 >
-                  Skills
-                </span>
-              </>
-            }
-            description="Technologies I enjoy working with — organised by domain."
+                  <span
+                    className="skills-chip-dot"
+                    style={{ backgroundColor: `var(${lvl.cssVar})` }}
+                    aria-hidden="true"
+                  />
+                  <span>{lvl.label}</span>
+                  <span className="skills-chip-count">{levelCounts[lvl.key]}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Row 2: Domain Filters */}
+          <div className="skills-filter-row" role="group" aria-label="Filter by domain">
+            <button
+              type="button"
+              className={`skills-chip ${domainFilter === 'all' ? 'skills-chip--active' : ''}`}
+              aria-pressed={domainFilter === 'all'}
+              onClick={() => setDomainFilter('all')}
+            >
+              <span>All domains</span>
+              <span className="skills-chip-count">{domainCounts.all}</span>
+            </button>
+
+            {skillCategories.map((cat) => {
+              const isActive = domainFilter === cat.key;
+              return (
+                <button
+                  key={cat.key}
+                  type="button"
+                  className={`skills-chip ${isActive ? 'skills-chip--active' : ''}`}
+                  aria-pressed={isActive}
+                  onClick={() => setDomainFilter(isActive ? 'all' : cat.key)}
+                >
+                  <span>{cat.label}</span>
+                  <span className="skills-chip-count">{domainCounts[cat.key]}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 3. Large Split Glass Panel: Interactive Skill Map + Detail Panel */}
+        <div className="skills-workbench">
+          <SkillMapCanvas
+            theme={theme}
+            selectedId={selectedId}
+            hoveredId={hoveredId}
+            matchingIds={matchingIds}
+            reducedMotion={reducedMotion}
+            onSelectSkill={setSelectedId}
+            onHoverSkill={setHoveredId}
           />
-        </motion.div>
 
-        {/* Proficiency legend */}
-        <ProficiencyLegend />
+          <SkillDetailPanel
+            selectedId={selectedId}
+            onSelectSkill={setSelectedId}
+            onHoverSkill={setHoveredId}
+          />
+        </div>
 
-        {/* Category grid */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 480px), 1fr))',
-            gap: 'clamp(2rem, 4vw, 3rem)',
-          }}
-        >
+        {/* 4. Five Domain Card Sections Below */}
+        <div className="skills-domains">
           {skillCategories.map((cat) => {
             const catSkills = getSkillsByCategory(cat.key);
             if (catSkills.length === 0) return null;
             return (
               <SkillCategorySection
                 key={cat.key}
+                categoryKey={cat.key}
                 label={cat.label}
                 subtitle={cat.subtitle}
                 skills={catSkills}
+                selectedId={selectedId}
+                matchingIds={matchingIds}
+                onSelectSkill={setSelectedId}
+                onHoverSkill={setHoveredId}
               />
             );
           })}
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }
