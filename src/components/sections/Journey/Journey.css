@@ -557,6 +557,7 @@
   letter-spacing: -0.025em;
   line-height: 1.25;
   margin: 0 0 6px;
+  overflow-wrap: break-word;
 }
 
 .journey-card-org {
@@ -566,6 +567,7 @@
   color: var(--journey-accent);
   line-height: 1.4;
   margin: 0 0 12px;
+  overflow-wrap: break-word;
 }
 
 .journey-card-desc {
@@ -575,6 +577,7 @@
   color: var(--journey-body);
   margin: 0;
   max-width: none;
+  overflow-wrap: break-word;
 }
 
 /* Achievement Prominent Metric */
@@ -790,7 +793,7 @@
 
   .journey-endcap-wrap {
     justify-content: flex-start;
-    padding-left: 0;
+    padding-left: 6px;
   }
 }
 

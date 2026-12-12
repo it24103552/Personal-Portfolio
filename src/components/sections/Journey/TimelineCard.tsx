@@ -1,188 +1,226 @@
 /**
  * src/components/sections/Journey/TimelineCard.tsx
  * ─────────────────────────────────────────────────────────────
- * Individual timeline event card with alternating left/right layout
- * on desktop and responsive single-column layout on mobile.
+ * Glass timeline card with pointer-following radial light,
+ * colour-coded type pills, optional status pill, mono technology
+ * chips, education highlights, certificate actions, and animated
+ * achievement metrics.
  */
 
-import { motion } from 'framer-motion';
-import type { TimelineEvent } from '@/types/journey.types';
+import type React from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { JourneyEntry, JourneyTabId } from '@/types/journey.types';
 import { JourneyIcon } from './JourneyIcon';
-import { TechnologyBadge } from '@/components/ui/TechnologyBadge';
 
 export interface TimelineCardProps {
-  event: TimelineEvent;
-  side: 'left' | 'right';
-  index: number;
+  entry: JourneyEntry;
+  tabId: JourneyTabId;
+  isVisible: boolean;
 }
 
-export function TimelineCard({ event, side, index }: TimelineCardProps) {
-  const isLeft = side === 'left';
-
-  // Determine category badge color
-  const getCategoryColor = (category: string) => {
-    switch (category) {
-      case 'Certificate':
-        return {
-          bg: 'rgba(16, 185, 129, 0.12)',
-          color: '#10b981',
-          border: 'rgba(16, 185, 129, 0.25)',
-        };
-      case 'Machine Learning':
-        return {
-          bg: 'rgba(139, 92, 246, 0.15)',
-          color: '#a78bfa',
-          border: 'rgba(139, 92, 246, 0.3)',
-        };
-      case 'Project':
-      default:
-        return {
-          bg: 'rgba(99, 102, 241, 0.15)',
-          color: '#818cf8',
-          border: 'rgba(99, 102, 241, 0.3)',
-        };
+function useMetricCountUp(
+  target: number | undefined,
+  shouldStart: boolean,
+  duration = 1200
+): number {
+  const [value, setValue] = useState<number>(() => {
+    if (typeof target !== 'number') return 0;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return target;
     }
+    return 0;
+  });
+
+  useEffect(() => {
+    if (typeof target !== 'number') return;
+
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reducedMotion) {
+      setValue(target);
+      return;
+    }
+
+    if (!shouldStart) return;
+
+    let startTime: number | null = null;
+    let rafId = 0;
+
+    const tick = (timestamp: number) => {
+      if (startTime === null) startTime = timestamp;
+      const progress = Math.min((timestamp - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setValue(Math.round(eased * target));
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [target, shouldStart, duration]);
+
+  return value;
+}
+
+export function TimelineCard({ entry, tabId, isVisible }: TimelineCardProps) {
+  const cardRef = useRef<HTMLElement>(null);
+
+  const animatedCount = useMetricCountUp(
+    entry.metric?.numericValue,
+    isVisible
+  );
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLElement>) => {
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    el.style.setProperty('--mx', `${x}px`);
+    el.style.setProperty('--my', `${y}px`);
   };
 
-  const categoryStyle = getCategoryColor(event.category);
+  // Determine which status pill (if any) to display for the active tab
+  const statusText =
+    tabId === 'certifications'
+      ? entry.credentialAction?.statusText
+      : entry.status;
+
+  const isCompletedStatus = statusText?.toLowerCase() === 'completed';
+
+  // Show year pill (for numeric achievements, avoid duplicating the large headline number)
+  const yearPillText =
+    entry.type === 'achievement' && typeof entry.metric?.numericValue === 'number'
+      ? 'Milestone'
+      : entry.year;
 
   return (
-    <div
-      className="relative flex flex-col md:flex-row items-start md:items-center w-full mb-10 last:mb-0"
-      style={{ minHeight: '100px' }}
+    <article
+      ref={cardRef}
+      className="journey-card"
+      onPointerMove={handlePointerMove}
+      aria-label={`${entry.title} — ${entry.organisation}`}
     >
-      {/* ── Desktop Left / Right positioning wrapper ── */}
-      <div
-        className={`w-full md:w-[45%] flex ${
-          isLeft ? 'md:justify-end md:pr-10' : 'md:ml-auto md:pl-10'
-        }`}
-      >
-        <motion.article
-          aria-label={`${event.title} - ${event.year}`}
-          initial={{ opacity: 0, y: 30, x: isLeft ? -20 : 20 }}
-          whileInView={{ opacity: 1, y: 0, x: 0 }}
-          viewport={{ once: true, margin: '-50px' }}
-          transition={{
-            duration: 0.55,
-            ease: [0.16, 1, 0.3, 1],
-            delay: index * 0.08,
-          }}
-          whileHover={{
-            y: -4,
-            boxShadow: '0 20px 45px rgba(99,102,241,0.18)',
-          }}
-          className="w-full rounded-2xl p-6 transition-all duration-300 relative group"
-          style={{
-            background: 'var(--surface)',
-            border: '1px solid var(--border)',
-            backdropFilter: 'blur(12px)',
-            WebkitBackdropFilter: 'blur(12px)',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.borderColor = 'rgba(99,102,241,0.45)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.borderColor = 'var(--border)';
-          }}
-        >
-          {/* Top Row: Year badge + Category Badge + Status */}
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div className="flex items-center gap-2">
-              {/* Year Badge */}
-              <span
-                className="px-2.5 py-0.5 rounded-full text-xs font-semibold"
-                style={{
-                  background: 'rgba(99, 102, 241, 0.12)',
-                  color: 'var(--color-primary-400)',
-                  border: '1px solid rgba(99, 102, 241, 0.25)',
-                }}
-              >
-                {event.year}
-              </span>
+      {/* Top Row: Year pill, Type pill (icon + label), optional Status pill */}
+      <div className="journey-card-pills">
+        {yearPillText && (
+          <span className="journey-pill journey-pill--year">{yearPillText}</span>
+        )}
 
-              {/* Category Badge */}
-              <span
-                className="px-2.5 py-0.5 rounded-full text-xs font-semibold flex items-center gap-1.5"
-                style={{
-                  background: categoryStyle.bg,
-                  color: categoryStyle.color,
-                  border: `1px solid ${categoryStyle.border}`,
-                }}
-              >
-                <JourneyIcon name={event.iconName} className="w-3.5 h-3.5" />
-                {event.category}
-              </span>
-            </div>
+        <span className={`journey-pill journey-pill--type journey-pill--${entry.type}`}>
+          <JourneyIcon name={entry.icon} size={14} />
+          <span>{entry.typeLabel}</span>
+        </span>
 
-            {/* Status Badge (if applicable) */}
-            {event.status && (
-              <span
-                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold"
-                style={{
-                  background: 'rgba(245, 158, 11, 0.12)',
-                  color: '#f59e0b',
-                  border: '1px solid rgba(245, 158, 11, 0.3)',
-                }}
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                {event.status}
-              </span>
-            )}
-          </div>
-
-          {/* Title & Organization */}
-          <h4
-            className="text-lg md:text-xl font-bold mb-1 group-hover:text-primary-400 transition-colors"
-            style={{ color: 'var(--text-primary)' }}
+        {statusText && (
+          <span
+            className={`journey-pill journey-pill--status${
+              isCompletedStatus ? ' journey-pill--status-completed' : ''
+            }`}
           >
-            {event.title}
-          </h4>
+            <span className="journey-status-dot" aria-hidden="true" />
+            <span>{statusText}</span>
+          </span>
+        )}
+      </div>
 
-          <p
-            className="text-sm font-medium mb-3"
-            style={{ color: 'var(--color-primary-400)' }}
-          >
-            {event.organization}
-          </p>
-
-          {/* Description */}
-          <p
-            className="text-sm leading-relaxed mb-4"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            {event.description}
-          </p>
-
-          {/* Technologies used (if applicable) */}
-          {event.technologies && event.technologies.length > 0 && (
-            <div className="pt-3 border-t flex flex-wrap gap-1.5" style={{ borderColor: 'var(--border)' }}>
-              {event.technologies.map((tech) => (
-                <TechnologyBadge key={tech} name={tech} />
-              ))}
-            </div>
+      {/* Achievement Metric (Achievements tab) */}
+      {entry.metric && (
+        <div className="journey-metric">
+          {typeof entry.metric.numericValue === 'number' ? (
+            <span className="journey-metric-number">
+              {animatedCount}
+              {entry.metric.suffix ?? ''}
+            </span>
+          ) : (
+            <span className="journey-metric-display">{entry.metric.displayValue}</span>
           )}
-        </motion.article>
-      </div>
-
-      {/* Center Timeline Node (Desktop & Mobile) */}
-      <div
-        className="absolute left-4 md:left-1/2 -translate-x-1/2 flex items-center justify-center z-10"
-        style={{ top: '1.5rem' }}
-      >
-        <div
-          className="w-10 h-10 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
-          style={{
-            background: 'var(--bg)',
-            border: '2px solid var(--color-primary-500)',
-            boxShadow: '0 0 15px rgba(99, 102, 241, 0.35)',
-          }}
-        >
-          <JourneyIcon
-            name={event.iconName}
-            style={{ color: 'var(--color-primary-400)', fontSize: '1.1rem' }}
-          />
         </div>
-      </div>
-    </div>
+      )}
+
+      {/* Card Title */}
+      <h3 className="journey-card-title">{entry.title}</h3>
+
+      {/* Organisation */}
+      {entry.organisation &&
+        !(entry.type === 'achievement' && entry.organisation === entry.metric?.displayValue) &&
+        !(entry.type === 'achievement' && entry.organisation === 'Milestone') && (
+          <p className="journey-card-org">{entry.organisation}</p>
+        )}
+
+      {/* Description */}
+      <p className="journey-card-desc">{entry.description}</p>
+
+      {/* Education metadata tags */}
+      {entry.meta && entry.meta.length > 0 && (
+        <div className="journey-meta-row">
+          {entry.meta.map((item) => (
+            <span key={item} className="journey-chip">
+              {item}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* Education highlights */}
+      {entry.highlights && entry.highlights.length > 0 && (
+        <ul className="journey-highlights">
+          {entry.highlights.map((highlight) => (
+            <li key={highlight} className="journey-highlight-item">
+              <JourneyIcon
+                name="check-circle"
+                size={16}
+                className="journey-highlight-icon"
+              />
+              <span>{highlight}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {/* Technology chips */}
+      {entry.technologies && entry.technologies.length > 0 && (
+        <div className="journey-tech-row" aria-label="Technologies used">
+          {entry.technologies.map((tech) => (
+            <span key={tech} className="journey-chip">
+              {tech}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* Certificate Action Footer (Certifications tab) */}
+      {tabId === 'certifications' && entry.credentialAction && (
+        <div className="journey-cert-footer">
+          {entry.credentialAction.credentialUrl && !entry.credentialAction.disabled ? (
+            <a
+              href={entry.credentialAction.credentialUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="journey-cert-btn"
+            >
+              <JourneyIcon name="external-link" size={14} />
+              <span>{entry.credentialAction.buttonText}</span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              disabled
+              aria-disabled="true"
+              className="journey-cert-btn"
+            >
+              <JourneyIcon name="lock" size={14} />
+              <span>{entry.credentialAction.buttonText}</span>
+            </button>
+          )}
+        </div>
+      )}
+    </article>
   );
 }

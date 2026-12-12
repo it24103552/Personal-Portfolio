@@ -69,8 +69,8 @@ export function JourneyNav({ tabs, activeTab, onSelectTab }: JourneyNavProps) {
       resizeObserver.observe(tablist);
     }
 
-    if (typeof document !== 'undefined' && document.fonts?.ready) {
-      document.fonts.ready.then(handleResize).catch(() => {});
+    if (typeof document !== 'undefined' && 'fonts' in document) {
+      void document.fonts.ready.then(handleResize).catch(() => {});
     }
 
     return () => {
