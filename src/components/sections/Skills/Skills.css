@@ -1,0 +1,673 @@
+/*
+ * Skills.css
+ * ─────────────────────────────────────────────────────────────
+ * Styles for the redesigned Technical Skills section.
+ * Driven by CSS custom properties from design-tokens.css so both
+ * dark and light themes update cleanly with >= 4.5:1 contrast.
+ */
+
+.skills-section {
+  position: relative;
+  background-color: var(--skills-bg);
+  color: var(--skills-text);
+  font-family: var(--font-hero);
+  padding-block: clamp(4rem, 7vw, 6.75rem);
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+
+.skills-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.skills-ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.65;
+}
+
+.skills-ambient-orb--tl {
+  top: -12%;
+  right: -8%;
+  width: 44vw;
+  height: 44vw;
+  max-width: 580px;
+  max-height: 580px;
+  background: radial-gradient(circle, var(--skills-glow) 0%, transparent 70%);
+}
+
+.skills-ambient-orb--bl {
+  bottom: -10%;
+  left: -8%;
+  width: 38vw;
+  height: 38vw;
+  max-width: 500px;
+  max-height: 500px;
+  background: radial-gradient(circle, var(--skills-glow) 0%, transparent 72%);
+}
+
+.skills-container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.125rem, 4.5vw, 4rem);
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+}
+
+/* ── Section Header ────────────────────────────────────────── */
+.skills-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+}
+
+.skills-heading {
+  font-family: var(--font-hero);
+  font-size: clamp(2.1rem, 4vw + 0.75rem, 3.35rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  margin: 0;
+  background: linear-gradient(135deg, var(--skills-accent) 0%, var(--skills-accent2) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.skills-subtitle {
+  font-family: var(--font-hero);
+  font-size: clamp(0.975rem, 1.2vw + 0.35rem, 1.1rem);
+  color: var(--skills-body);
+  line-height: 1.65;
+  max-width: 54ch;
+  margin: 0;
+}
+
+/* ── Filter Chips (Two Centered Rows) ──────────────────────── */
+.skills-filters {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.skills-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+.skills-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--skills-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--skills-line);
+  color: var(--skills-body);
+  font-family: var(--font-hero);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.skills-chip:hover {
+  border-color: var(--skills-accent);
+  color: var(--skills-text);
+  transform: translateY(-1px);
+}
+
+.skills-chip:focus-visible {
+  outline: 2px solid var(--skills-accent2);
+  outline-offset: 2px;
+}
+
+.skills-chip--active {
+  border-color: var(--skills-accent);
+  color: var(--skills-text);
+  box-shadow:
+    0 0 0 1px var(--skills-accent),
+    0 8px 22px -8px var(--skills-glow);
+}
+
+.skills-chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.skills-chip-dot--all {
+  background: linear-gradient(135deg, var(--skills-accent), var(--skills-accent2));
+}
+
+.skills-chip-count {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--skills-muted);
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--skills-line);
+}
+
+.skills-chip--active .skills-chip-count {
+  color: var(--skills-text);
+  border-color: var(--skills-accent);
+}
+
+/* ── Split Glass Workbench (Map + Detail Panel) ────────────── */
+.skills-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 332px;
+  border-radius: 24px;
+  background: var(--skills-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--skills-line);
+  box-shadow:
+    0 24px 56px -24px rgba(0, 0, 0, 0.42),
+    0 0 36px -12px var(--skills-glow);
+  overflow: hidden;
+}
+
+[data-theme='light'] .skills-workbench {
+  box-shadow:
+    0 20px 48px -24px rgba(20, 23, 43, 0.16),
+    0 0 32px -12px var(--skills-glow);
+}
+
+/* Left: Interactive Skill Map Canvas */
+.skills-map-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 11;
+  min-height: 540px;
+  background:
+    radial-gradient(circle at 20% 20%, var(--skills-glow) 0%, transparent 55%),
+    transparent;
+  overflow: hidden;
+}
+
+.skills-map-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.skills-map-caption {
+  position: absolute;
+  bottom: 0.85rem;
+  left: 1.1rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--skills-muted);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Right: Detail Panel (332px desktop) */
+.skills-detail-panel {
+  border-left: 1px solid var(--skills-line);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  background: rgba(5, 6, 15, 0.18);
+}
+
+[data-theme='light'] .skills-detail-panel {
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.skills-detail-top {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+}
+
+.skills-detail-monogram {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--skills-nodefill);
+  border: 1.5px solid var(--detail-level-color, var(--skills-accent));
+  box-shadow: 0 0 22px -6px var(--detail-level-color, var(--skills-glow));
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--skills-text);
+  flex-shrink: 0;
+}
+
+.skills-detail-titles {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.skills-detail-name {
+  font-family: var(--font-hero);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--skills-text);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.skills-detail-domain {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--skills-muted);
+}
+
+/* Level box + 3-segment meter */
+.skills-detail-level-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  background: var(--skills-nodefill);
+  border: 1px solid var(--skills-line);
+}
+
+.skills-detail-level-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.skills-level-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--skills-line);
+  background: var(--skills-nodefill);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.skills-level-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.skills-detail-level-step {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--skills-muted);
+}
+
+.skills-meter {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  width: 100%;
+}
+
+.skills-meter-seg {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--skills-line);
+  transition: background-color 220ms ease;
+}
+
+.skills-detail-meaning {
+  font-family: var(--font-hero);
+  font-size: 0.875rem;
+  color: var(--skills-muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.skills-detail-desc {
+  font-family: var(--font-hero);
+  font-size: 0.95rem;
+  color: var(--skills-body);
+  line-height: 1.65;
+  margin: 0;
+}
+
+.skills-detail-connections {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--skills-line);
+}
+
+.skills-detail-conn-label {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--skills-muted);
+}
+
+.skills-detail-conn-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.skills-conn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--skills-nodefill);
+  border: 1px solid var(--skills-line);
+  color: var(--skills-body);
+  font-family: var(--font-hero);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.skills-conn-chip:hover {
+  border-color: var(--skills-accent2);
+  color: var(--skills-text);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -8px var(--skills-glow);
+}
+
+.skills-conn-chip:focus-visible {
+  outline: 2px solid var(--skills-accent2);
+  outline-offset: 2px;
+}
+
+.skills-conn-chip-mono {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--skills-accent);
+}
+
+/* ── Five Domain Sections Below ────────────────────────────── */
+.skills-domains {
+  display: flex;
+  flex-direction: column;
+  gap: 2.75rem;
+  padding-top: 0.5rem;
+}
+
+.skills-domain-block {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.skills-domain-header {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--skills-line);
+}
+
+.skills-domain-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--skills-glass);
+  border: 1px solid var(--skills-line);
+  color: var(--skills-accent);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.skills-domain-title {
+  font-family: var(--font-hero);
+  font-size: clamp(1.1rem, 1.5vw + 0.35rem, 1.3rem);
+  font-weight: 700;
+  color: var(--skills-text);
+  margin: 0;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.skills-domain-subtitle {
+  font-family: var(--font-hero);
+  font-size: 0.875rem;
+  color: var(--skills-muted);
+  margin: 2px 0 0;
+  line-height: 1.35;
+}
+
+/* Responsive Card Grid (auto-fill min 230px; <1020px 2 cols; <520px 1 col) */
+.skills-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1rem;
+}
+
+/* ── Interactive Button Skill Card ─────────────────────────── */
+.skill-card {
+  position: relative;
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.25rem;
+  border-radius: 16px;
+  background: var(--skills-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--skills-line);
+  color: var(--skills-text);
+  font-family: var(--font-hero);
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    transform 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    opacity 220ms ease;
+}
+
+.skill-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--card-light-opacity, 0);
+  background: radial-gradient(
+    240px circle at var(--card-mx, 50%) var(--card-my, 50%),
+    var(--skills-glow),
+    transparent 68%
+  );
+  transition: opacity 220ms ease;
+  z-index: 0;
+}
+
+.skill-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.skill-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--skills-accent);
+  box-shadow: 0 14px 32px -14px var(--skills-glow);
+}
+
+.skill-card:focus-visible {
+  outline: 2px solid var(--skills-accent2);
+  outline-offset: 2px;
+}
+
+.skill-card--selected {
+  border-color: var(--skills-accent);
+  box-shadow:
+    0 0 0 1px var(--skills-accent),
+    0 16px 38px -12px var(--skills-glow);
+}
+
+.skill-card--dimmed {
+  opacity: 0.32;
+}
+
+.skill-card--dimmed:hover,
+.skill-card--dimmed:focus-visible {
+  opacity: 0.65;
+}
+
+.skill-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.skill-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background: var(--skills-nodefill);
+  border: 1px solid var(--skills-line);
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+.skill-card-name {
+  font-family: var(--font-hero);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--skills-text);
+  margin: 0;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.skill-card-desc {
+  font-family: var(--font-hero);
+  font-size: 15px;
+  color: var(--skills-body);
+  line-height: 1.55;
+  margin: 0;
+  flex-grow: 1;
+  max-width: none;
+}
+
+.skill-card-footer {
+  padding-top: 0.25rem;
+  width: 100%;
+}
+
+/* ── Responsive Breakpoints ────────────────────────────────── */
+@media (max-width: 1020px) {
+  .skills-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .skills-workbench {
+    grid-template-columns: 1fr;
+  }
+
+  .skills-map-stage {
+    aspect-ratio: 1 / 1.3;
+    min-height: 460px;
+    max-height: 640px;
+  }
+
+  .skills-detail-panel {
+    border-left: none;
+    border-top: 1px solid var(--skills-line);
+  }
+}
+
+@media (max-width: 520px) {
+  .skills-card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .skills-map-stage {
+    min-height: 440px;
+  }
+
+  .skills-detail-panel {
+    padding: 1.15rem;
+  }
+}
+
+/* ── Reduced Motion & Touch Polish ─────────────────────────── */
+@media (hover: none), (pointer: coarse) {
+  .skill-card::before {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skill-card,
+  .skills-chip,
+  .skills-conn-chip,
+  .skills-meter-seg {
+    transition: none;
+  }
+
+  .skill-card:hover,
+  .skills-chip:hover,
+  .skills-conn-chip:hover {
+    transform: none;
+  }
+}
