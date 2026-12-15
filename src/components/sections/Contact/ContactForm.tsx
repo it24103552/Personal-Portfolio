@@ -1,247 +1,366 @@
 /**
  * ContactForm.tsx
  * ─────────────────────────────────────────────────────────────
- * User-facing Contact Form with rich glassmorphism aesthetics,
- * accessible floating focus rings, and validation feedback.
- *
- * FORM BEHAVIOR:
- * Does not implement backend directly. Displays:
- * "Contact functionality will be connected soon." when submitted.
- *
- * // TODO Connect EmailJS
- * To connect EmailJS later:
- * 1. Install @emailjs/browser
- * 2. In useContactForm.ts handleSubmit(), call emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, formRef.current, PUBLIC_KEY)
+ * Right-column glass Contact Form card featuring:
+ *   - 4px live validity progress bar (0% -> 100%)
+ *   - Sentence-case bold labels, 16px rounded inputs, focus glow rings
+ *   - Subject quick-pick toggle chips (focuses message box on pick)
+ *   - Live mono "0 / 1000" message counter + Ctrl/Cmd+Enter submit
+ *   - Custom validation (blur if non-empty, live on invalid, focus first invalid)
+ *   - Preserved async submit handler via useContactForm with transmission
+ *     animation callback, animated SVG checkmark success state, and inline
+ *     error banner with mailto link + Try again action.
  */
 
-import { motion, AnimatePresence } from 'framer-motion';
-import { Send, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
-import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import { useContactForm } from '@/hooks/useContactForm';
+import type React from 'react';
+import { useCallback, useMemo, useRef } from 'react';
+import { contactInfoData, contactSubjectPresets } from '@/data/contactData';
+import { useContactForm, type ContactFieldName } from '@/hooks/useContactForm';
+import { AlertCircleIcon, SendIcon } from './ContactIcons';
 
-export function ContactForm() {
+export interface ContactFormProps {
+  onTransmit: (sendButtonEl: HTMLElement | null) => Promise<void>;
+}
+
+export function ContactForm({ onTransmit }: ContactFormProps) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const subjectRef = useRef<HTMLInputElement>(null);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+  const submitBtnRef = useRef<HTMLButtonElement>(null);
+
+  const formOptions = useMemo(
+    () => ({
+      onBeforeSuccess: () => onTransmit(submitBtnRef.current),
+    }),
+    [onTransmit]
+  );
+
   const {
     fields,
     errors,
+    progressPercent,
+    submittedFirstName,
+    handleChange,
+    handleBlur,
+    selectSubjectPreset,
+    handleSubmit,
+    submitForm,
+    reset,
     isSubmitting,
     isSuccess,
     isError,
-    handleChange,
-    handleSubmit,
-    reset,
-  } = useContactForm();
+  } = useContactForm(formOptions);
 
-  // TODO Connect EmailJS — integrate service ID & template ID inside useContactForm
+  const focusField = useCallback((field: ContactFieldName) => {
+    const map: Record<ContactFieldName, HTMLInputElement | HTMLTextAreaElement | null> = {
+      name: nameRef.current,
+      email: emailRef.current,
+      subject: subjectRef.current,
+      message: messageRef.current,
+    };
+    map[field]?.focus();
+  }, []);
+
+  const onFormSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    const firstInvalid = await handleSubmit(event);
+    if (firstInvalid) {
+      focusField(firstInvalid);
+    }
+  };
+
+  const handleRetry = async () => {
+    const firstInvalid = await submitForm();
+    if (firstInvalid) {
+      focusField(firstInvalid);
+    }
+  };
+
+  const handlePresetClick = (preset: string) => {
+    selectSubjectPreset(preset);
+    messageRef.current?.focus();
+  };
+
+  const handleMessageKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+      event.preventDefault();
+      if (!isSubmitting) {
+        formRef.current?.requestSubmit();
+      }
+    }
+  };
+
+  const handleResetAndFocus = () => {
+    reset();
+    requestAnimationFrame(() => {
+      nameRef.current?.focus();
+    });
+  };
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+    el.style.setProperty('--my', `${event.clientY - rect.top}px`);
+  };
 
   return (
-    <Card
-      variant="glass"
-      padding="lg"
-      className="relative overflow-hidden border border-white/20 dark:border-white/10 bg-white/75 dark:bg-slate-900/75 backdrop-blur-2xl shadow-xl"
+    <div
+      ref={cardRef}
+      className="contact-glass-card"
+      onPointerMove={handlePointerMove}
     >
-      <div className="mb-6">
-        <h3 className="text-xl font-bold text-text-primary">Send a Message</h3>
-        <p className="text-xs sm:text-sm text-text-muted mt-1">
-          Have a project idea, internship inquiry, or question? Fill out the form below.
-        </p>
-      </div>
+      {isSuccess ? (
+        <div className="contact-success" role="status" aria-live="polite">
+          <svg
+            className="contact-success-icon"
+            viewBox="0 0 84 84"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle
+              className="contact-success-circle"
+              cx="42"
+              cy="42"
+              r="38"
+              stroke="currentColor"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+            />
+            <path
+              className="contact-success-check"
+              d="M26 43.5 37 54.5 58 31.5"
+              stroke="currentColor"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
 
-      <AnimatePresence mode="wait">
-        {isSuccess ? (
-          <motion.div
-            key="success-banner"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center"
+          <h3 className="contact-success-heading">Message sent</h3>
+          <p className="contact-success-text">
+            Thanks, {submittedFirstName || 'friend'}. Your message is on its way to{' '}
+            {contactInfoData.recipientFirstName}.
+          </p>
+
+          <button
+            type="button"
+            className="contact-success-btn"
+            onClick={handleResetAndFocus}
           >
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-500">
-              <CheckCircle2 className="h-6 w-6" />
-            </div>
-            <h4 className="text-base font-bold text-emerald-700 dark:text-emerald-300">
-              Message Received!
-            </h4>
-            <p className="mt-2 text-sm text-emerald-800 dark:text-emerald-200 font-medium">
-              Contact functionality will be connected soon.
+            Send another message
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="contact-form-head">
+            <h3 className="contact-form-title">Send a Message</h3>
+            <p className="contact-form-sub">
+              Have a project idea, internship inquiry, or question? Fill out the form below.
             </p>
-            <div className="mt-5">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={reset}
-                className="border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10"
-              >
-                Send Another Message
-              </Button>
-            </div>
-          </motion.div>
-        ) : (
+          </div>
+
+          {/* 4px Progress Bar (0%, 25%, 50%, 75%, 100%) */}
+          <div className="contact-progress-track" aria-hidden="true">
+            <div
+              className="contact-progress-fill"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+
           <form
-            key="contact-form"
-            onSubmit={(e) => {
-              void handleSubmit(e);
-            }}
+            ref={formRef}
+            className="contact-form"
             noValidate
-            className="space-y-5"
+            onSubmit={(e) => {
+              void onFormSubmit(e);
+            }}
           >
-            {/* Full Name Field */}
-            <div>
-              <label
-                htmlFor="name"
-                className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5"
-              >
-                Full Name <span className="text-red-500">*</span>
+            {/* Full name */}
+            <div className="contact-field">
+              <label htmlFor="contact-name" className="contact-label">
+                Full name
+                <span className="contact-req" aria-hidden="true">
+                  *
+                </span>
               </label>
               <input
-                id="name"
+                ref={nameRef}
+                id="contact-name"
                 name="name"
                 type="text"
+                required
+                autoComplete="name"
                 value={fields.name}
                 onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder="John Doe"
                 aria-invalid={Boolean(errors.name)}
-                aria-describedby={errors.name ? 'name-error' : undefined}
-                className={`w-full rounded-xl border px-4 py-3 text-sm text-text-primary bg-surface/60 dark:bg-slate-800/60 placeholder:text-text-muted/60 transition-all focus:outline-none focus:ring-2 ${
-                  errors.name
-                    ? 'border-red-500 focus:ring-red-500/50'
-                    : 'border-border focus:border-brand-primary focus:ring-brand-primary/30'
-                }`}
+                aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                className="contact-input"
               />
               {errors.name && (
-                <p id="name-error" className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-500">
-                  <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                <p id="contact-name-error" role="alert" className="contact-field-error">
                   {errors.name}
                 </p>
               )}
             </div>
 
-            {/* Email Field */}
-            <div>
-              <label
-                htmlFor="email"
-                className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5"
-              >
-                Email <span className="text-red-500">*</span>
+            {/* Email */}
+            <div className="contact-field">
+              <label htmlFor="contact-email" className="contact-label">
+                Email
+                <span className="contact-req" aria-hidden="true">
+                  *
+                </span>
               </label>
               <input
-                id="email"
+                ref={emailRef}
+                id="contact-email"
                 name="email"
                 type="email"
+                required
+                autoComplete="email"
                 value={fields.email}
                 onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder="you@example.com"
                 aria-invalid={Boolean(errors.email)}
-                aria-describedby={errors.email ? 'email-error' : undefined}
-                className={`w-full rounded-xl border px-4 py-3 text-sm text-text-primary bg-surface/60 dark:bg-slate-800/60 placeholder:text-text-muted/60 transition-all focus:outline-none focus:ring-2 ${
-                  errors.email
-                    ? 'border-red-500 focus:ring-red-500/50'
-                    : 'border-border focus:border-brand-primary focus:ring-brand-primary/30'
-                }`}
+                aria-describedby={errors.email ? 'contact-email-error' : undefined}
+                className="contact-input"
               />
               {errors.email && (
-                <p id="email-error" className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-500">
-                  <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                <p id="contact-email-error" role="alert" className="contact-field-error">
                   {errors.email}
                 </p>
               )}
             </div>
 
-            {/* Subject Field */}
-            <div>
-              <label
-                htmlFor="subject"
-                className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5"
-              >
-                Subject <span className="text-red-500">*</span>
+            {/* Subject + Quick-pick chips */}
+            <div className="contact-field">
+              <label htmlFor="contact-subject" className="contact-label">
+                Subject
+                <span className="contact-req" aria-hidden="true">
+                  *
+                </span>
               </label>
               <input
-                id="subject"
+                ref={subjectRef}
+                id="contact-subject"
                 name="subject"
                 type="text"
+                required
                 value={fields.subject}
                 onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder="Internship Opportunity / Collaboration / Inquiry"
                 aria-invalid={Boolean(errors.subject)}
-                aria-describedby={errors.subject ? 'subject-error' : undefined}
-                className={`w-full rounded-xl border px-4 py-3 text-sm text-text-primary bg-surface/60 dark:bg-slate-800/60 placeholder:text-text-muted/60 transition-all focus:outline-none focus:ring-2 ${
-                  errors.subject
-                    ? 'border-red-500 focus:ring-red-500/50'
-                    : 'border-border focus:border-brand-primary focus:ring-brand-primary/30'
-                }`}
+                aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
+                className="contact-input"
               />
+
+              <div className="contact-presets" role="group" aria-label="Subject quick picks">
+                {contactSubjectPresets.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    aria-pressed={fields.subject === preset}
+                    className="contact-preset-chip"
+                    onClick={() => handlePresetClick(preset)}
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+
               {errors.subject && (
-                <p id="subject-error" className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-500">
-                  <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                <p id="contact-subject-error" role="alert" className="contact-field-error">
                   {errors.subject}
                 </p>
               )}
             </div>
 
-            {/* Message Field */}
-            <div>
-              <label
-                htmlFor="message"
-                className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5"
-              >
-                Message <span className="text-red-500">*</span>
-              </label>
+            {/* Message */}
+            <div className="contact-field">
+              <div className="contact-label-row">
+                <label htmlFor="contact-message" className="contact-label">
+                  Message
+                  <span className="contact-req" aria-hidden="true">
+                    *
+                  </span>
+                </label>
+                <span className="contact-char-count" aria-live="polite">
+                  {fields.message.length} / 1000
+                </span>
+              </div>
               <textarea
-                id="message"
+                ref={messageRef}
+                id="contact-message"
                 name="message"
+                required
+                minLength={10}
+                maxLength={1000}
                 rows={5}
                 value={fields.message}
                 onChange={handleChange}
+                onBlur={handleBlur}
+                onKeyDown={handleMessageKeyDown}
                 placeholder="Tell me about your project, team, or opportunity..."
                 aria-invalid={Boolean(errors.message)}
-                aria-describedby={errors.message ? 'message-error' : undefined}
-                className={`w-full rounded-xl border px-4 py-3 text-sm text-text-primary bg-surface/60 dark:bg-slate-800/60 placeholder:text-text-muted/60 transition-all focus:outline-none focus:ring-2 resize-y ${
-                  errors.message
-                    ? 'border-red-500 focus:ring-red-500/50'
-                    : 'border-border focus:border-brand-primary focus:ring-brand-primary/30'
-                }`}
+                aria-describedby={errors.message ? 'contact-message-error' : undefined}
+                className="contact-textarea"
               />
               {errors.message && (
-                <p id="message-error" className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-500">
-                  <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                <p id="contact-message-error" role="alert" className="contact-field-error">
                   {errors.message}
                 </p>
               )}
             </div>
 
-            {/* Submission Error Alert */}
+            {/* Failure state alert above Send button */}
             {isError && (
-              <div
-                role="alert"
-                className="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs font-medium text-red-600 dark:text-red-400"
-              >
-                <AlertCircle className="h-4 w-4 shrink-0" />
-                <span>Unable to send your message right now. Please try again or reach out via email.</span>
+              <div role="alert" className="contact-submit-error">
+                <span className="contact-submit-error-text">
+                  <AlertCircleIcon size={17} />
+                  <span>
+                    Something went wrong. Please try again or email me directly (
+                    <a href={`mailto:${contactInfoData.email}`}>{contactInfoData.email}</a>).
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  className="contact-retry-btn"
+                  onClick={() => {
+                    void handleRetry();
+                  }}
+                >
+                  Try again
+                </button>
               </div>
             )}
 
-            {/* Submit Button */}
-            <div className="pt-2">
-              <Button
+            {/* Submit button + Ctrl+Enter tip */}
+            <div>
+              <button
+                ref={submitBtnRef}
                 type="submit"
-                variant="primary"
-                size="lg"
-                fullWidth
                 disabled={isSubmitting}
-                rightIcon={
-                  isSubmitting ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Send className="h-4 w-4" />
-                  )
-                }
+                className="contact-btn-primary"
               >
-                {isSubmitting ? 'Sending Message...' : 'Send Message'}
-              </Button>
+                <span>{isSubmitting ? 'Sending...' : 'Send Message'}</span>
+                <SendIcon size={17} />
+              </button>
+              <p className="contact-submit-tip">
+                Tip: press Ctrl + Enter in the message box to send.
+              </p>
             </div>
           </form>
-        )}
-      </AnimatePresence>
-    </Card>
+        </>
+      )}
+    </div>
   );
 }

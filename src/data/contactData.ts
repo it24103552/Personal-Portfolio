@@ -1,9 +1,9 @@
 /**
  * contactData.ts
  * ─────────────────────────────────────────────────────────────
- * Single source of truth for the Contact section ("Let's Build Something Together").
- * Contains all personal details, social links, resume configuration, quick navigation links,
- * and current focus topics. Zero hardcoded data inside components.
+ * Single source of truth for the Contact section ("Let’s Build Something Together").
+ * Contains personal contact details, social links, subject quick picks,
+ * and resume configuration. Derived from src/data/publicProfile.ts.
  */
 
 import { publicProfile, publicSocialLinks } from '@/data/publicProfile';
@@ -24,12 +24,6 @@ export interface SocialButtonItem {
   iconName: string;
 }
 
-export interface QuickLinkItem {
-  label: string;
-  href: string;
-  sectionId: string;
-}
-
 export interface ResumeCardData {
   title: string;
   description: string;
@@ -39,19 +33,24 @@ export interface ResumeCardData {
   /**
    * HOW TO ENABLE RESUME DOWNLOAD:
    * 1. Place your resume PDF file inside the `/public/resume/` folder (e.g. `/public/resume/Madushan_AHK_Resume.pdf`).
-   * 2. Set `resumeFileUrl: '/resume/Madushan_AHK_Resume.pdf'` below.
+   * 2. Set `resumeFileUrl: '/resume/Madushan_AHK_Resume.pdf'` below (or in `publicProfile.resumeUrl`).
    * 3. Set `disabled: false`.
-   * That's it! The ResumeCard component will automatically render an active download button.
+   * The ResumeCard component will automatically hide "Coming Soon" and render an active download button.
    */
   resumeFileUrl: string | null;
 }
 
 export const contactSectionHeader = {
-  overline: 'GET IN TOUCH',
-  title: "Let's Build Something Together",
+  title: 'Let’s Build Something Together',
   subtitle:
     "Whether you're looking for a passionate software engineering intern, a project collaborator, or simply want to connect, I'd be happy to hear from you.",
 } as const;
+
+export const contactSubjectPresets = [
+  'Internship Opportunity',
+  'Collaboration',
+  'Inquiry',
+] as const;
 
 export const contactInfoData: {
   email: string;
@@ -59,6 +58,7 @@ export const contactInfoData: {
   location: string;
   availability: string;
   statusBadge: string;
+  recipientFirstName: string;
   items: ContactInfoItem[];
 } = {
   email: publicProfile.email,
@@ -66,6 +66,7 @@ export const contactInfoData: {
   location: publicProfile.location,
   availability: 'Open for Internship Opportunities',
   statusBadge: 'Available',
+  recipientFirstName: publicProfile.firstName,
   items: [
     {
       id: 'email',
@@ -133,36 +134,13 @@ export const contactSocialButtons: SocialButtonItem[] = [
 
 /**
  * Resume card configuration.
- * Disabled by default with "Coming Soon" badge.
+ * Disabled by default with "Coming Soon" badge until a resume URL is configured.
  */
 export const resumeCardData: ResumeCardData = {
   title: 'Resume',
   description: 'My professional resume will be available soon.',
   buttonText: 'Download Resume',
-  disabled: true,
+  disabled: !publicProfile.resumeUrl,
   badgeText: 'Coming Soon',
-  resumeFileUrl: null,
+  resumeFileUrl: publicProfile.resumeUrl,
 };
-
-/**
- * Quick navigation links for smooth scrolling to major sections.
- */
-export const quickNavigationLinks: QuickLinkItem[] = [
-  { label: 'Home', href: '#hero', sectionId: 'hero' },
-  { label: 'About', href: '#about', sectionId: 'about' },
-  { label: 'Skills', href: '#skills', sectionId: 'skills' },
-  { label: 'Projects', href: '#projects', sectionId: 'projects' },
-  { label: 'Journey', href: '#journey', sectionId: 'journey' },
-  { label: 'Contact', href: '#contact', sectionId: 'contact' },
-];
-
-/**
- * Current focus / exploration topics card.
- */
-export const currentFocusTopics: string[] = [
-  'Flutter',
-  'Supabase',
-  'React',
-  'AI-driven Software Development',
-  'Clean Architecture',
-];

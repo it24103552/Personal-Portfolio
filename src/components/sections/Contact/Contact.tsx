@@ -1,95 +1,115 @@
 /**
  * Contact.tsx — Section Organism
  * ─────────────────────────────────────────────────────────────
- * Master Contact section ("Let's Build Something Together") combining:
- * - Left side: ContactCard, SocialButtons, ResumeCard, QuickLinks, CurrentFocusCard
- * - Right side: ContactForm
- *
- * Fully responsive: stacks vertically on mobile, balanced 12-column grid on desktop.
+ * Redesigned Contact section ("Let’s Build Something Together"):
+ *   - Whole-heading gradient header + existing subtitle
+ *   - Two-column layout (5fr left stack / 7fr right form card)
+ *   - Left stack: Contact Information, Connect online, Resume
+ *   - Right column: ContactForm with validation, progress bar,
+ *     subject quick picks, Ctrl+Enter submit, and success state
+ *   - Signature full-viewport Bezier transmission canvas & toast pill
  */
 
-import { motion } from 'framer-motion';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { SECTION_IDS } from '@/constants';
-import { SectionHeading } from '@/components/ui/SectionHeading';
-import { staggerContainer, fadeInUp, fadeInLeft, fadeInRight } from '@/lib/motion';
 import { contactSectionHeader } from '@/data/contactData';
 import { ContactCard } from './ContactCard';
-import { SocialButtons } from './SocialButtons';
-import { ResumeCard } from './ResumeCard';
-import { QuickLinks } from './QuickLinks';
-import { CurrentFocusCard } from './CurrentFocusCard';
 import { ContactForm } from './ContactForm';
+import { ResumeCard } from './ResumeCard';
+import { SocialButtons } from './SocialButtons';
+import { TransmissionCanvas, type TransmissionHandle } from './TransmissionCanvas';
+import './Contact.css';
 
 export function Contact() {
+  const emailTileRef = useRef<HTMLDivElement>(null);
+  const txCanvasRef = useRef<TransmissionHandle>(null);
+  const highlightTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const [isEmailHighlighted, setIsEmailHighlighted] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current) window.clearTimeout(highlightTimerRef.current);
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const showToast = useCallback((message: string) => {
+    setToastMessage(message);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+    }, 2800);
+  }, []);
+
+  const triggerEmailHighlight = useCallback(() => {
+    setIsEmailHighlighted(true);
+    if (highlightTimerRef.current) window.clearTimeout(highlightTimerRef.current);
+    highlightTimerRef.current = window.setTimeout(() => {
+      setIsEmailHighlighted(false);
+    }, 1400);
+  }, []);
+
+  const handleTransmit = useCallback(
+    async (sendButtonEl: HTMLElement | null) => {
+      if (!txCanvasRef.current) return;
+      await txCanvasRef.current.play({
+        startEl: sendButtonEl,
+        endEl: emailTileRef.current,
+        onArrive: triggerEmailHighlight,
+      });
+    },
+    [triggerEmailHighlight]
+  );
+
   return (
     <section
       id={SECTION_IDS.contact}
       aria-labelledby="contact-heading"
-      className="relative py-24 sm:py-32 overflow-hidden"
+      className="contact-section"
     >
-      {/* Decorative ambient lighting background */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-      >
-        <div className="absolute left-1/4 top-1/3 h-96 w-96 -translate-x-1/2 rounded-full bg-brand-primary/10 blur-[120px]" />
-        <div className="absolute right-1/4 bottom-10 h-80 w-80 translate-x-1/3 rounded-full bg-brand-secondary/10 blur-[100px]" />
+      {/* Subtle ambient indigo/cyan background depth */}
+      <div className="contact-ambient" aria-hidden="true">
+        <div className="contact-ambient-orb contact-ambient-orb--tl" />
+        <div className="contact-ambient-orb contact-ambient-orb--br" />
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="contact-container">
         {/* Section Header */}
-        <motion.div
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.15 }}
-        >
-          <SectionHeading
-            id="contact-heading"
-            overline={contactSectionHeader.overline}
-            title={contactSectionHeader.title}
-            description={contactSectionHeader.subtitle}
-          />
-        </motion.div>
+        <header className="contact-header">
+          <h2 id="contact-heading" className="contact-heading">
+            {contactSectionHeader.title}
+          </h2>
+          <p className="contact-subtitle">{contactSectionHeader.subtitle}</p>
+        </header>
 
-        {/* Responsive Layout: Left Info & Right Form */}
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.1 }}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start"
-        >
-          {/* Left Column: Contact Cards & Quick Navigation (5 cols on lg) */}
-          <motion.div
-            variants={fadeInLeft}
-            className="lg:col-span-5 space-y-6"
-          >
-            {/* Main Contact Glass Card */}
-            <ContactCard />
-
-            {/* Social Buttons */}
+        {/* Two-Column Grid: 5fr left stack / 7fr right form card */}
+        <div className="contact-grid">
+          <div className="contact-left-stack">
+            <ContactCard
+              emailTileRef={emailTileRef}
+              isEmailHighlighted={isEmailHighlighted}
+              onShowToast={showToast}
+            />
             <SocialButtons />
-
-            {/* Resume Card */}
             <ResumeCard />
+          </div>
 
-            {/* Current Focus Card */}
-            <CurrentFocusCard />
-
-            {/* Quick Links Card */}
-            <QuickLinks />
-          </motion.div>
-
-          {/* Right Column: Interactive Contact Form (7 cols on lg) */}
-          <motion.div
-            variants={fadeInRight}
-            className="lg:col-span-7"
-          >
-            <ContactForm />
-          </motion.div>
-        </motion.div>
+          <ContactForm onTransmit={handleTransmit} />
+        </div>
       </div>
+
+      {/* Fixed Full-Viewport Transmission Canvas */}
+      <TransmissionCanvas ref={txCanvasRef} />
+
+      {/* Bottom-Center Copy Toast Pill */}
+      {toastMessage && (
+        <div role="status" aria-live="polite" className="contact-toast">
+          {toastMessage}
+        </div>
+      )}
     </section>
   );
 }
