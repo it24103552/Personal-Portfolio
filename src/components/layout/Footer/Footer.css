@@ -1,0 +1,601 @@
+/*
+ * Footer.css
+ * ─────────────────────────────────────────────────────────────
+ * Styles for the redesigned Portfolio Footer and the floating
+ * SVG scroll-progress Back-to-Top button.
+ * Uses `--footer-*` tokens from src/styles/design-tokens.css.
+ */
+
+.site-footer {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--footer-line);
+  background: linear-gradient(
+    to bottom,
+    var(--footer-bg) 0%,
+    var(--footer-bg) 46%,
+    color-mix(in srgb, var(--footer-glow) 52%, var(--footer-bg)) 100%
+  );
+  color: var(--footer-body);
+  font-family: var(--font-hero);
+  isolation: isolate;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+
+/* Faint 56px grid overlay masked vertically (transparent -> visible -> transparent) */
+.site-footer-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, var(--footer-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--footer-grid) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 32%,
+    #000 68%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 32%,
+    #000 68%,
+    transparent 100%
+  );
+}
+
+/* Glowing animated 2px top edge */
+.site-footer-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 2px;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--footer-accent) 20%,
+    var(--footer-accent2) 50%,
+    var(--footer-accent) 80%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  box-shadow: 0 0 18px var(--footer-accent2);
+  animation: footer-edge-sweep 7s linear infinite;
+}
+
+@keyframes footer-edge-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+.site-footer-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: 64px 24px 0;
+}
+
+/* ── Top Three-Column Grid (5fr | 4fr | 3fr, 48px gap) ─────── */
+.site-footer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
+  gap: 48px;
+  align-items: start;
+}
+
+/* Brand Column */
+.site-footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.site-footer-brand-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.site-footer-name {
+  font-family: var(--font-hero);
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--footer-text);
+}
+
+.site-footer-role {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--footer-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--footer-line);
+  font-family: var(--font-hero);
+  font-size: 13.6px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--footer-text);
+  white-space: nowrap;
+}
+
+.site-footer-tagline {
+  font-family: var(--font-hero);
+  font-size: 0.97rem;
+  line-height: 1.65;
+  color: var(--footer-body);
+  max-width: 46ch;
+  margin: 0;
+}
+
+/* Availability Pill with pulsing green dot + live Sri Lanka time */
+.site-footer-avail {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: var(--footer-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--footer-line);
+  font-family: var(--font-hero);
+  font-size: 14.7px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--footer-text);
+  max-width: 100%;
+}
+
+.site-footer-avail-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.site-footer-avail-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--footer-green);
+  flex-shrink: 0;
+  animation: footer-dot-pulse 1.8s ease-out infinite;
+}
+
+@keyframes footer-dot-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--footer-green) 72%, transparent);
+  }
+  75% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.site-footer-time {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--footer-muted);
+  padding-left: 12px;
+  border-left: 1px solid var(--footer-line);
+  white-space: nowrap;
+}
+
+/* Column Headings */
+.site-footer-col-title {
+  font-family: var(--font-hero);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--footer-text);
+  margin: 0 0 18px;
+}
+
+/* Navigation Column (2-column list with mono 01–06 indices) */
+.site-footer-nav-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-footer-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-hero);
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--footer-text);
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    color 0.2s ease;
+}
+
+.site-footer-nav-idx {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--footer-muted);
+  transition: color 0.2s ease;
+}
+
+.site-footer-nav-link:hover {
+  transform: translateX(4px);
+  color: var(--footer-accent);
+}
+
+.site-footer-nav-link:hover .site-footer-nav-idx {
+  color: var(--footer-accent2);
+}
+
+.site-footer-nav-link[aria-current='page'] {
+  color: var(--footer-accent);
+  font-weight: 700;
+}
+
+.site-footer-nav-link[aria-current='page'] .site-footer-nav-idx {
+  color: var(--footer-accent2);
+}
+
+.site-footer-nav-link:focus-visible {
+  outline: 2px solid var(--footer-accent2);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Connect Column (48px round glass buttons + email link) */
+.site-footer-socials {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.site-footer-social-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--footer-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--footer-line);
+  color: var(--footer-text);
+  text-decoration: none;
+  transition:
+    transform 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+a.site-footer-social-btn:hover {
+  transform: translateY(-4px);
+  border-color: var(--footer-accent2);
+  color: var(--footer-accent2);
+  box-shadow: 0 12px 26px -10px var(--footer-glow);
+}
+
+a.site-footer-social-btn:focus-visible {
+  outline: 2px solid var(--footer-accent2);
+  outline-offset: 2px;
+}
+
+.site-footer-social-btn--disabled {
+  border-style: dashed;
+  color: var(--footer-muted);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.site-footer-email {
+  display: inline-block;
+  font-family: var(--font-hero);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--footer-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--footer-line);
+  overflow-wrap: anywhere;
+  transition:
+    color 0.2s ease,
+    text-decoration-color 0.2s ease;
+}
+
+.site-footer-email:hover {
+  color: var(--footer-accent);
+  text-decoration-color: var(--footer-accent);
+}
+
+.site-footer-email:focus-visible {
+  outline: 2px solid var(--footer-accent2);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ── Bottom Bar ────────────────────────────────────────────── */
+.site-footer-bottom {
+  margin-top: 52px;
+  padding-top: 24px;
+  border-top: 1px solid var(--footer-line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.site-footer-copy {
+  font-family: var(--font-hero);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--footer-muted);
+  margin: 0;
+}
+
+.site-footer-built {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.site-footer-built-label {
+  font-family: var(--font-hero);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--footer-muted);
+  margin-right: 2px;
+}
+
+.site-footer-tech-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--footer-nodefill);
+  border: 1px solid var(--footer-line);
+  font-family: var(--font-mono);
+  font-size: 11.8px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--footer-text);
+  white-space: nowrap;
+}
+
+/* ── Giant Clipped Wordmark ("MADUSHAN") with Spotlight ────── */
+.site-footer-wordmark {
+  position: relative;
+  width: 100%;
+  height: clamp(70px, 12.5vw, 185px);
+  overflow: hidden;
+  margin-top: 18px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  pointer-events: none;
+  user-select: none;
+  --sx: 50%;
+  --sy: 35%;
+}
+
+.site-footer-wordmark-text {
+  font-family: var(--font-hero);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  font-size: clamp(4.4rem, 17vw, 15.5rem);
+  line-height: 1;
+  white-space: nowrap;
+  text-transform: uppercase;
+  display: block;
+}
+
+.site-footer-wordmark-base {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--footer-line);
+}
+
+.site-footer-wordmark-mask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  mask-image: radial-gradient(
+    circle 240px at var(--sx) var(--sy),
+    #000 0%,
+    transparent 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    circle 240px at var(--sx) var(--sy),
+    #000 0%,
+    transparent 100%
+  );
+}
+
+.site-footer-wordmark-fill {
+  background: linear-gradient(95deg, var(--footer-accent) 0%, var(--footer-accent2) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 0;
+}
+
+/* ── Floating Back-to-Top Button with SVG Progress Ring ────── */
+.back-to-top {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 50;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  padding: 0;
+  border: none;
+  background: var(--footer-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--footer-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease;
+}
+
+.back-to-top[data-visible='true'] {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.back-to-top[data-visible='true']:hover {
+  box-shadow: 0 0 24px var(--footer-glow);
+}
+
+.back-to-top:focus-visible {
+  outline: 2px solid var(--footer-accent2);
+  outline-offset: 3px;
+}
+
+.back-to-top-ring {
+  position: absolute;
+  inset: 0;
+  width: 56px;
+  height: 56px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.back-to-top-track {
+  fill: none;
+  stroke: var(--footer-line);
+  stroke-width: 2.5;
+}
+
+.back-to-top-progress {
+  fill: none;
+  stroke: var(--footer-accent2);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 157.08;
+  stroke-dashoffset: 157.08;
+}
+
+.back-to-top-icon {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Responsive Breakpoints ────────────────────────────────── */
+@media (max-width: 900px) {
+  .site-footer-top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 32px;
+  }
+
+  .site-footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 520px) {
+  .site-footer-inner {
+    padding-top: 48px;
+  }
+
+  .site-footer-top {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .site-footer-avail {
+    border-radius: 20px;
+    padding: 10px 16px;
+  }
+
+  .site-footer-time {
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .site-footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ── Reduced Motion Support ────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .site-footer-edge {
+    animation: none;
+    background-position: 50% 0;
+  }
+
+  .site-footer-avail-dot {
+    animation: none;
+  }
+
+  .site-footer-wordmark-mask {
+    --sx: 50%;
+    --sy: 35%;
+    opacity: 0.55;
+  }
+
+  .site-footer-nav-link,
+  .site-footer-nav-idx,
+  .site-footer-social-btn,
+  .site-footer-email,
+  .back-to-top {
+    transition: none !important;
+  }
+
+  .site-footer-nav-link:hover,
+  a.site-footer-social-btn:hover {
+    transform: none;
+  }
+
+  .back-to-top {
+    transform: none;
+  }
+}
