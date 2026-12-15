@@ -1,104 +1,92 @@
 /**
  * CaseStudy/DatabasePlaceholder.tsx
  * ─────────────────────────────────────────────────────────────
- * Placeholder card for the database / ER diagram.
- * Displays a TODO indicator until the diagram is added.
+ * Database Design section:
+ *   - Renders `project.database?.image` (clickable lightbox) when set
+ *   - Otherwise renders an intentional gradient + dotted placeholder
+ *   - Displays "Core entities in my module" pills when entities exist
  */
 
-import { motion } from 'framer-motion';
-import { fadeInUp } from '@/lib/motion';
+import { useState } from 'react';
+import type { Project } from '@/types/project.types';
+import {
+  CaseSection,
+  CsDatabaseIcon,
+  ImageLightbox,
+  PlaceholderPanel,
+} from './CaseStudyPrimitives';
 
-export function DatabasePlaceholder() {
+export interface DatabaseSectionProps {
+  project: Project;
+  sectionIndex: number;
+  totalSections: number;
+}
+
+export function DatabasePlaceholder({
+  project,
+  sectionIndex,
+  totalSections,
+}: DatabaseSectionProps) {
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const dbImage = project.database?.image ?? null;
+  const entities = project.database?.entities ?? [];
+
   return (
-    <section id="database" style={{ padding: 'clamp(3rem, 6vw, 5rem) 0' }}>
-      <motion.div
-        variants={fadeInUp}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.2 }}
-      >
-        <span
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: '0.72rem',
-            letterSpacing: '0.12em',
-            textTransform: 'uppercase',
-            color: 'var(--color-primary-400)',
-            fontWeight: 600,
-          }}
-        >
-          Database
-        </span>
-        <h2
-          style={{
-            fontFamily: 'var(--font-display)',
-            fontWeight: 800,
-            fontSize: 'clamp(1.5rem, 3vw, 2rem)',
-            color: 'var(--text-primary)',
-            letterSpacing: '-0.02em',
-            margin: '0.5rem 0 1.5rem',
-          }}
-        >
-          Database Design
-        </h2>
-
-        {/* Placeholder area */}
-        <div
-          style={{
-            width: '100%',
-            minHeight: '280px',
-            borderRadius: '20px',
-            border: '2px dashed var(--border-strong)',
-            background: 'var(--bg-secondary)',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '1rem',
-            padding: '3rem',
-          }}
-        >
-          <div
-            style={{
-              width: '64px',
-              height: '64px',
-              borderRadius: '16px',
-              background: 'rgba(16,185,129,0.08)',
-              border: '1px solid rgba(16,185,129,0.20)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '1.75rem',
-            }}
+    <CaseSection
+      id="database"
+      sectionIndex={sectionIndex}
+      totalSections={totalSections}
+      title="Database Design"
+    >
+      {dbImage ? (
+        <>
+          <button
+            type="button"
+            className="cs-media-btn"
+            aria-label={`View full-size ER diagram for ${project.title}`}
+            onClick={() => setLightboxOpen(true)}
           >
-            🗄️
-          </div>
-          <div style={{ textAlign: 'center' }}>
-            <p
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.8rem',
-                color: '#34d399',
-                fontWeight: 600,
-                letterSpacing: '0.05em',
-                margin: '0 0 4px',
-              }}
-            >
-              COMING SOON
-            </p>
-            <p
-              style={{
-                fontFamily: 'var(--font-sans)',
-                fontSize: '0.9rem',
-                color: 'var(--text-muted)',
-                margin: 0,
-              }}
-            >
-              ER Diagram — coming soon
-            </p>
+            <img
+              src={dbImage}
+              alt={`${project.title} database ER diagram`}
+              loading="lazy"
+              decoding="async"
+              className="cs-media-img"
+            />
+          </button>
+          <ImageLightbox
+            items={[
+              {
+                src: dbImage,
+                alt: `${project.title} database ER diagram`,
+              },
+            ]}
+            activeIndex={lightboxOpen ? 0 : null}
+            onClose={() => setLightboxOpen(false)}
+            onChangeIndex={() => {}}
+          />
+        </>
+      ) : (
+        <PlaceholderPanel
+          gradientColors={project.gradientColors}
+          icon={<CsDatabaseIcon size={22} />}
+          label="ER DIAGRAM / coming soon"
+          tall
+        />
+      )}
+
+      {entities.length > 0 && (
+        <div className="cs-db-entities">
+          <p className="cs-db-entities-label">Core entities in my module</p>
+          <div className="cs-chip-list">
+            {entities.map((entity) => (
+              <span key={entity} className="cs-chip">
+                {entity}
+              </span>
+            ))}
           </div>
         </div>
-      </motion.div>
-    </section>
+      )}
+    </CaseSection>
   );
 }
