@@ -28,14 +28,15 @@ export const journeyEntries: JourneyEntry[] = [
     icon: 'award',
     year: '2025',
     title: 'Python Fundamentals Training Course',
-    organisation: 'University of Colombo',
+    organisation: 'University of Colombo School of Computing',
     description:
-      'Successfully completed a Python fundamentals training program covering programming fundamentals, problem-solving and software development concepts.',
+      'Successfully completed an 8-week (60-hour) Python Fundamentals training course conducted by the Computing Services Centre at UCSC, covering programming fundamentals, problem-solving and software development concepts.',
     inTimeline: true,
     credentialAction: {
       buttonText: 'View Certificate',
-      disabled: true,
-      statusText: 'Coming Soon',
+      disabled: false,
+      statusText: 'Completed',
+      credentialUrl: '/images/certificates/pcert.jpeg',
     },
   },
   {
@@ -175,6 +176,7 @@ export const journeyEntries: JourneyEntry[] = [
       buttonText: 'View Certificate',
       disabled: false,
       statusText: 'Completed',
+      credentialUrl: '/images/certificates/mcert.png',
     },
   },
 
