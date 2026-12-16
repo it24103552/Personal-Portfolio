@@ -26,7 +26,10 @@ export default function HomePage() {
   const location = useLocation();
 
   useEffect(() => {
-    if (!location.hash) return;
+    if (!location.hash) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
     const id = location.hash.replace('#', '');
     // Wait one frame so lazily mounted sections are in the DOM
     const frameId = requestAnimationFrame(() => {
