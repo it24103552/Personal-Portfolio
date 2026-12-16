@@ -29,8 +29,10 @@ interface ThumbMetrics {
 }
 
 export function JourneyNav({ tabs, activeTab, onSelectTab }: JourneyNavProps) {
+  const shellRef = useRef<HTMLDivElement>(null);
   const tablistRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const hasMountedRef = useRef(false);
   const [thumb, setThumb] = useState<ThumbMetrics>({ left: 0, width: 0, ready: false });
 
   const measureThumb = useCallback(() => {
@@ -79,20 +81,40 @@ export function JourneyNav({ tabs, activeTab, onSelectTab }: JourneyNavProps) {
     };
   }, [measureThumb]);
 
-  // Keep active tab visible when horizontally scrolled on narrow screens
+  // Keep active tab visible horizontally inside the pill bar on narrow screens
+  // without ever scrolling the page vertically (and skip on initial mount).
   useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+
+    const shell = shellRef.current;
     const activeButton = tabRefs.current[activeTab];
-    if (!activeButton) return;
+    if (!shell || !activeButton) return;
 
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const buttonLeft = activeButton.offsetLeft;
+    const buttonRight = buttonLeft + activeButton.offsetWidth;
+    const viewLeft = shell.scrollLeft;
+    const viewRight = viewLeft + shell.clientWidth;
 
-    activeButton.scrollIntoView({
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-      block: 'nearest',
-      inline: 'nearest',
-    });
+    let nextScrollLeft: number | null = null;
+    if (buttonLeft < viewLeft) {
+      nextScrollLeft = Math.max(0, buttonLeft - 8);
+    } else if (buttonRight > viewRight) {
+      nextScrollLeft = buttonRight - shell.clientWidth + 8;
+    }
+
+    if (nextScrollLeft !== null) {
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      shell.scrollTo({
+        left: nextScrollLeft,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      });
+    }
   }, [activeTab]);
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -119,7 +141,7 @@ export function JourneyNav({ tabs, activeTab, onSelectTab }: JourneyNavProps) {
 
   return (
     <div className="journey-tabs-wrapper">
-      <div className="journey-tabs-shell">
+      <div ref={shellRef} className="journey-tabs-shell">
         <div
           ref={tablistRef}
           role="tablist"
