@@ -74,6 +74,37 @@ My primary contribution was the Guide Scheduling System, which handles availabil
       demo:   null, // TODO: Add demo video URL
     },
     thumbnail: null, // TODO: Add /public/images/projects/safari.jpg
+    image:     null,
+    gradientColors: ['#1e1b4b', '#4c1d95'],
+    layers: [
+      ['Interface', ['JSP', 'Bootstrap', 'JavaScript', 'AJAX']],
+      ['Logic', ['Spring Boot', 'Spring MVC', 'Spring Data JPA', 'Hibernate']],
+      ['Data', ['MySQL']],
+    ],
+    architecture: {
+      layers: [
+        ['Interface', ['JSP', 'Bootstrap', 'JavaScript', 'AJAX']],
+        ['Logic', ['Spring Boot', 'Spring MVC', 'Spring Data JPA', 'Hibernate']],
+        ['Data', ['MySQL']],
+      ],
+      image: null,
+    },
+    database: {
+      image: '/images/projects/TripSystemER.png',
+      entities: ['Guide', 'Schedule', 'Trip Assignment'],
+    },
+    recruiterSummary: [
+      'Owned the Guide Scheduling subsystem end-to-end across schema, JPA repositories, services, and JSP views.',
+      'Built time-window conflict detection to eliminate double-bookings across concurrent safari assignments.',
+      'Delivered within a 6-developer Agile sprint workflow using module-level Git branching and weekly integration.',
+    ],
+    skillsDemonstrated: [
+      'Spring Boot MVC',
+      'JPA / Hibernate ORM',
+      'Conflict Detection Logic',
+      'Relational Schema Design',
+      'Agile Sprint Delivery',
+    ],
     images:    [],   // TODO: Add screenshot paths
     featured:  true,
 
@@ -208,6 +239,37 @@ My specific contribution was the Orders & Payments module, responsible for the e
       demo:   null, // TODO: Add demo video URL
     },
     thumbnail: null, // TODO: Add /public/images/projects/apparel.jpg
+    image:     null,
+    gradientColors: ['#0c1a2e', '#0c4a6e'],
+    layers: [
+      ['Interface', ['JSP', 'Bootstrap', 'JavaScript']],
+      ['Logic', ['Java', 'Servlet']],
+      ['Data', ['MySQL']],
+    ],
+    architecture: {
+      layers: [
+        ['Interface', ['JSP', 'Bootstrap', 'JavaScript']],
+        ['Logic', ['Java', 'Servlet']],
+        ['Data', ['MySQL']],
+      ],
+      image: null,
+    },
+    database: {
+      image: null,
+      entities: ['Orders', 'Order Items', 'Payments', 'Inventory'],
+    },
+    recruiterSummary: [
+      'Built the Orders & Payments module end-to-end from checkout pipeline to payment tracking and PDF invoices.',
+      'Protected multi-table writes with explicit JDBC transactions and conditional SQL stock checks to prevent overselling.',
+      'Designed HTTP session cart persistence that merges seamlessly into authenticated user accounts upon login.',
+    ],
+    skillsDemonstrated: [
+      'Java Servlets & JSP',
+      'JDBC Transactions',
+      'Session Management',
+      'SQL Analytics',
+      'Cross-module Integration',
+    ],
     images:    [],   // TODO: Add screenshot paths
     featured:  true,
 
@@ -339,6 +401,37 @@ The mobile app communicates with a shared REST API backend, demonstrating a clea
       demo:   null, // TODO: Add demo video URL
     },
     thumbnail: null, // TODO: Add /public/images/projects/mobile.jpg
+    image:     null,
+    gradientColors: ['#1a0533', '#4a1942'],
+    layers: [
+      ['Interface', ['React Native']],
+      ['Logic', ['JavaScript', 'REST API']],
+      ['Data', ['AsyncStorage']],
+    ],
+    architecture: {
+      layers: [
+        ['Interface', ['React Native']],
+        ['Logic', ['JavaScript', 'REST API']],
+        ['Data', ['AsyncStorage']],
+      ],
+      image: null,
+    },
+    database: {
+      image: null,
+      entities: ['Local Cart', 'User Session', 'Order History'],
+    },
+    recruiterSummary: [
+      'Delivered the complete cross-platform React Native client for iOS and Android as sole mobile developer.',
+      'Connected mobile screens to the shared e-commerce REST API with centralized error handling and retries.',
+      'Implemented AsyncStorage cart persistence and login-time reconciliation with server-side carts.',
+    ],
+    skillsDemonstrated: [
+      'React Native',
+      'Cross-platform Mobile UI',
+      'REST API Integration',
+      'Local Persistence',
+      'State Synchronization',
+    ],
     images:    [],   // TODO: Add screenshot paths
     featured:  true,
 
@@ -475,6 +568,37 @@ This project was developed as part of an academic module exploring the intersect
       demo:   null, // TODO: Add project report/presentation link
     },
     thumbnail: null, // TODO: Add /public/images/projects/toxic-comments.jpg
+    image:     null,
+    gradientColors: ['#052e16', '#064e3b'],
+    layers: [
+      ['Features', ['NLTK', 'TF-IDF', 'Pandas']],
+      ['Models', ['Python', 'scikit-learn', 'NumPy']],
+      ['Evaluation', ['Matplotlib', 'Seaborn']],
+    ],
+    architecture: {
+      layers: [
+        ['Features', ['NLTK', 'TF-IDF', 'Pandas']],
+        ['Models', ['Python', 'scikit-learn', 'NumPy']],
+        ['Evaluation', ['Matplotlib', 'Seaborn']],
+      ],
+      image: null,
+    },
+    database: {
+      image: null,
+      entities: ['Labelled Comments', 'TF-IDF Feature Matrix', 'Model Metrics'],
+    },
+    recruiterSummary: [
+      'Implemented an end-to-end NLP preprocessing and TF-IDF / Bag-of-Words feature extraction pipeline in Python.',
+      'Benchmarked six classification models (Logistic Regression, SVM, Random Forest, XGBoost, Naïve Bayes, MLP).',
+      'Addressed 90/10 class imbalance using SMOTE and weighted classes, evaluating on F1-score and ROC-AUC.',
+    ],
+    skillsDemonstrated: [
+      'NLP Preprocessing',
+      'Feature Engineering',
+      'Comparative Model Evaluation',
+      'Class Imbalance Handling',
+      'Data Visualisation',
+    ],
     images:    [],   // TODO: Add screenshot paths
     featured:  true,
 
@@ -608,6 +732,37 @@ Current development focus: completing the quotation generation module and integr
       demo:   null, // TODO: Add demo video URL
     },
     thumbnail: null, // TODO: Add /public/images/projects/work-manager.jpg
+    image:     null,
+    gradientColors: ['#1c0a00', '#450a0a'],
+    layers: [
+      ['Interface', ['Flutter']],
+      ['Logic', ['Dart', 'Riverpod']],
+      ['Data', ['Supabase', 'PostgreSQL']],
+    ],
+    architecture: {
+      layers: [
+        ['Interface', ['Flutter']],
+        ['Logic', ['Dart', 'Riverpod']],
+        ['Data', ['Supabase', 'PostgreSQL']],
+      ],
+      image: null,
+    },
+    database: {
+      image: null,
+      entities: ['Businesses', 'Sites', 'Employees', 'Quotations', 'Invoices', 'Payments'],
+    },
+    recruiterSummary: [
+      'Architecting a full solo Flutter + Supabase mobile platform replacing paper workflows for construction businesses.',
+      'Implemented multi-tenant PostgreSQL Row-Level Security policies scoped to authenticated business claims.',
+      'Building Riverpod reactive state, mobile PDF invoice/quotation generation, and offline-first sync.',
+    ],
+    skillsDemonstrated: [
+      'Flutter & Dart',
+      'Riverpod State Management',
+      'Supabase & PostgreSQL RLS',
+      'Mobile PDF Generation',
+      'Offline-first Architecture',
+    ],
     images:    [],   // TODO: Add screenshot paths
     featured:  true,
 
