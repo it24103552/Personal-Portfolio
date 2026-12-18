@@ -65,6 +65,7 @@ src/data/personalInfo.ts
 # Internal audit reports, personal notes, and design references
 PORTFOLIO_AUDIT_REPORT.md
 PORTFOLIO_FINAL_READINESS_REPORT.md
+PORTFOLIO_VERCEL_DEPLOYMENT_READINESS.md
 documents/
 docs/references/
 
