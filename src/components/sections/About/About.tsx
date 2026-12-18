@@ -153,7 +153,7 @@ function HolographicIdCard() {
         {/* Photo or M monogram fallback */}
         {photoUrl ? (
           <img
-            src={"/images/about me/linkedin pic.png"}
+            src={photoUrl}
             alt={`${publicProfile.name} — ${publicProfile.title}`}
             className="about-id-photo"
             loading="lazy"

@@ -52,7 +52,7 @@ My long-term goal is becoming a senior technology specialist.`,
   resumeUrl: null,
   availableForWork: true,
   // Place public profile photo in /public/images/ and set path here when ready.
-  profileImage: '/public/images/about me/linkedin pic.png',
+  profileImage: '/images/about me/linkedin pic.png',
 };
 
 export const publicSocialLinks: SocialLink[] = [

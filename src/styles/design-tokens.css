@@ -343,6 +343,82 @@
   --journey-glow:     rgba(90, 70, 230, 0.18);
   --journey-amber:    #a8660a;
   --journey-green:    #0f8a5f;
+
+  /* Featured Projects section tokens (Light) */
+  --proj-bg:       #f2f3fb;
+  --proj-glass:    rgba(255, 255, 255, 0.8);
+  --proj-line:     rgba(70, 60, 200, 0.2);
+  --proj-nodefill: #ffffff;
+  --proj-text:     #14172b;
+  --proj-body:     #40476a;
+  --proj-muted:    #566086;
+  --proj-accent:   #5a46e6;
+  --proj-accent2:  #0a82b3;
+  --proj-glow:     rgba(90, 70, 230, 0.18);
+  --proj-onacc:    #ffffff;
+  --proj-amber:    #a8660a;
+  --proj-green:    #0f8a5f;
+
+  /* Contact section tokens (Light) */
+  --contact-bg:       #f2f3fb;
+  --contact-glass:    rgba(255, 255, 255, 0.8);
+  --contact-line:     rgba(70, 60, 200, 0.2);
+  --contact-nodefill: #ffffff;
+  --contact-text:     #14172b;
+  --contact-body:     #40476a;
+  --contact-muted:    #566086;
+  --contact-accent:   #5a46e6;
+  --contact-accent2:  #0a82b3;
+  --contact-glow:     rgba(90, 70, 230, 0.18);
+  --contact-onacc:    #ffffff;
+  --contact-amber:    #a8660a;
+  --contact-green:    #0f8a5f;
+  --contact-bad:      #c62848;
+
+  /* Footer & Back-to-Top tokens (Light) */
+  --footer-bg:       #f2f3fb;
+  --footer-glass:    rgba(255, 255, 255, 0.8);
+  --footer-line:     rgba(70, 60, 200, 0.22);
+  --footer-grid:     rgba(70, 60, 200, 0.07);
+  --footer-nodefill: #ffffff;
+  --footer-text:     #14172b;
+  --footer-body:     #40476a;
+  --footer-muted:    #566086;
+  --footer-accent:   #5a46e6;
+  --footer-accent2:  #0a82b3;
+  --footer-glow:     rgba(90, 70, 230, 0.18);
+  --footer-green:    #0f8a5f;
+
+  /* Case-Study page tokens (Light) */
+  --cs-bg:       #f2f3fb;
+  --cs-glass:    rgba(255, 255, 255, 0.8);
+  --cs-line:     rgba(70, 60, 200, 0.2);
+  --cs-grid:     rgba(70, 60, 200, 0.07);
+  --cs-nodefill: #ffffff;
+  --cs-text:     #14172b;
+  --cs-body:     #40476a;
+  --cs-muted:    #566086;
+  --cs-accent:   #5a46e6;
+  --cs-accent2:  #0a82b3;
+  --cs-glow:     rgba(90, 70, 230, 0.18);
+  --cs-onacc:    #ffffff;
+  --cs-amber:    #a8660a;
+  --cs-green:    #0f8a5f;
+  --cs-bad:      #c62848;
+
+  /* About Me section tokens (Light) */
+  --about-bg:       #f2f3fb;
+  --about-glass:    rgba(255, 255, 255, 0.8);
+  --about-line:     rgba(70, 60, 200, 0.2);
+  --about-grid:     rgba(70, 60, 200, 0.07);
+  --about-nodefill: #ffffff;
+  --about-text:     #14172b;
+  --about-body:     #40476a;
+  --about-muted:    #566086;
+  --about-accent:   #5a46e6;
+  --about-accent2:  #0a82b3;
+  --about-glow:     rgba(90, 70, 230, 0.18);
+  --about-green:    #0f8a5f;
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -445,4 +521,80 @@
   --journey-glow:     rgba(110, 90, 255, 0.26);
   --journey-amber:    #f5b94a;
   --journey-green:    #4fd6a0;
+
+  /* Featured Projects section tokens (Dark) */
+  --proj-bg:       #05060f;
+  --proj-glass:    rgba(16, 20, 44, 0.7);
+  --proj-line:     rgba(140, 150, 255, 0.24);
+  --proj-nodefill: #121936;
+  --proj-text:     #f2f4ff;
+  --proj-body:     #bdc5e6;
+  --proj-muted:    #93a0c9;
+  --proj-accent:   #8f7bff;
+  --proj-accent2:  #3fe0ff;
+  --proj-glow:     rgba(110, 90, 255, 0.26);
+  --proj-onacc:    #0a0b1c;
+  --proj-amber:    #f5b94a;
+  --proj-green:    #4fd6a0;
+
+  /* Contact section tokens (Dark) */
+  --contact-bg:       #05060f;
+  --contact-glass:    rgba(16, 20, 44, 0.7);
+  --contact-line:     rgba(140, 150, 255, 0.24);
+  --contact-nodefill: #121936;
+  --contact-text:     #f2f4ff;
+  --contact-body:     #bdc5e6;
+  --contact-muted:    #93a0c9;
+  --contact-accent:   #8f7bff;
+  --contact-accent2:  #3fe0ff;
+  --contact-glow:     rgba(110, 90, 255, 0.26);
+  --contact-onacc:    #0a0b1c;
+  --contact-amber:    #f5b94a;
+  --contact-green:    #4fd6a0;
+  --contact-bad:      #ff7a90;
+
+  /* Footer & Back-to-Top tokens (Dark) */
+  --footer-bg:       #05060f;
+  --footer-glass:    rgba(16, 20, 44, 0.7);
+  --footer-line:     rgba(140, 150, 255, 0.26);
+  --footer-grid:     rgba(140, 150, 255, 0.06);
+  --footer-nodefill: #121936;
+  --footer-text:     #f2f4ff;
+  --footer-body:     #bdc5e6;
+  --footer-muted:    #93a0c9;
+  --footer-accent:   #8f7bff;
+  --footer-accent2:  #3fe0ff;
+  --footer-glow:     rgba(110, 90, 255, 0.26);
+  --footer-green:    #4fd6a0;
+
+  /* Case-Study page tokens (Dark) */
+  --cs-bg:       #05060f;
+  --cs-glass:    rgba(16, 20, 44, 0.7);
+  --cs-line:     rgba(140, 150, 255, 0.24);
+  --cs-grid:     rgba(140, 150, 255, 0.06);
+  --cs-nodefill: #121936;
+  --cs-text:     #f2f4ff;
+  --cs-body:     #bdc5e6;
+  --cs-muted:    #93a0c9;
+  --cs-accent:   #8f7bff;
+  --cs-accent2:  #3fe0ff;
+  --cs-glow:     rgba(110, 90, 255, 0.26);
+  --cs-onacc:    #0a0b1c;
+  --cs-amber:    #f5b94a;
+  --cs-green:    #4fd6a0;
+  --cs-bad:      #ff7a90;
+
+  /* About Me section tokens (Dark) */
+  --about-bg:       #05060f;
+  --about-glass:    rgba(16, 20, 44, 0.7);
+  --about-line:     rgba(140, 150, 255, 0.24);
+  --about-grid:     rgba(140, 150, 255, 0.06);
+  --about-nodefill: #121936;
+  --about-text:     #f2f4ff;
+  --about-body:     #bdc5e6;
+  --about-muted:    #93a0c9;
+  --about-accent:   #8f7bff;
+  --about-accent2:  #3fe0ff;
+  --about-glow:     rgba(110, 90, 255, 0.26);
+  --about-green:    #4fd6a0;
 }
