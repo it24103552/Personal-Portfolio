@@ -1,77 +1,77 @@
 /**
  * SocialButtons.tsx
  * ─────────────────────────────────────────────────────────────
- * Premium animated social buttons for GitHub, LinkedIn, and Facebook.
- * Every icon is animated with Framer Motion.
+ * "Connect online" glass card with a 3-column grid of social tiles
+ * (switching to a row layout under 480px) derived from contactData.ts.
  */
 
-import { motion } from 'framer-motion';
-import { FiGithub, FiLinkedin, FiFacebook, FiExternalLink } from 'react-icons/fi';
-import { contactSocialButtons } from '@/data/contactData';
+import type React from 'react';
+import { useRef } from 'react';
+import { contactSocialButtons, type SocialButtonItem } from '@/data/contactData';
+import { FacebookIcon, GitHubIcon, LinkedInIcon } from './ContactIcons';
 
-const ICON_MAP = {
-  GitHub: FiGithub,
-  LinkedIn: FiLinkedin,
-  Facebook: FiFacebook,
-} as const;
+function renderPlatformIcon(platform: SocialButtonItem['platform']) {
+  switch (platform) {
+    case 'GitHub':
+      return <GitHubIcon size={22} />;
+    case 'LinkedIn':
+      return <LinkedInIcon size={22} />;
+    case 'Facebook':
+      return <FacebookIcon size={22} />;
+  }
+}
 
 export function SocialButtons() {
-  return (
-    <div className="space-y-3">
-      <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted px-1">
-        Connect Online
-      </h4>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {contactSocialButtons.map((social) => {
-          const IconComponent = ICON_MAP[social.platform];
+  const cardRef = useRef<HTMLDivElement>(null);
 
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+    el.style.setProperty('--my', `${event.clientY - rect.top}px`);
+  };
+
+  return (
+    <div
+      ref={cardRef}
+      className="contact-glass-card"
+      onPointerMove={handlePointerMove}
+    >
+      <h3 className="contact-small-heading">Connect online</h3>
+
+      <div className="contact-social-grid">
+        {contactSocialButtons.map((social) => {
           if (!social.url) {
             return (
               <div
                 key={social.id}
                 aria-disabled="true"
                 title={`${social.platform} profile coming soon`}
-                className="relative flex items-center justify-between gap-3 p-3.5 rounded-xl border border-dashed border-border/70 bg-surface-raised/40 dark:bg-slate-800/30 opacity-60 cursor-not-allowed"
+                className="contact-social-tile contact-social-tile--disabled"
               >
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-primary/10 text-text-muted">
-                    <IconComponent className="h-4 w-4" />
-                  </div>
-                  <span className="text-sm font-semibold text-text-muted">
-                    {social.platform}
-                  </span>
-                </div>
+                <span className="contact-social-icon">
+                  {renderPlatformIcon(social.platform)}
+                </span>
+                <span className="contact-social-label">{social.platform}</span>
               </div>
             );
           }
 
           return (
-            <motion.a
+            <a
               key={social.id}
               href={social.url}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={social.ariaLabel}
-              whileHover={{ y: -3, scale: 1.02 }}
-              whileTap={{ scale: 0.97 }}
-              className="group relative flex items-center justify-between gap-3 p-3.5 rounded-xl border border-border/80 bg-surface-raised/80 dark:bg-slate-800/60 backdrop-blur-md shadow-sm hover:shadow-md hover:border-brand-primary/50 transition-all duration-200"
+              className="contact-social-tile"
             >
-              <div className="flex items-center gap-3">
-                {/* Animated Icon Wrapper */}
-                <motion.div
-                  whileHover={{ rotate: [0, -10, 10, 0], scale: 1.1 }}
-                  transition={{ duration: 0.3 }}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-primary/10 text-brand-primary group-hover:bg-brand-primary group-hover:text-white transition-colors"
-                >
-                  <IconComponent className="h-4 w-4" />
-                </motion.div>
-                <span className="text-sm font-semibold text-text-primary">
-                  {social.platform}
-                </span>
-              </div>
-
-              <FiExternalLink className="h-3.5 w-3.5 text-text-muted opacity-60 group-hover:opacity-100 group-hover:text-brand-primary transition-all" />
-            </motion.a>
+              <span className="contact-social-icon">
+                {renderPlatformIcon(social.platform)}
+              </span>
+              <span className="contact-social-label">{social.platform}</span>
+            </a>
           );
         })}
       </div>
