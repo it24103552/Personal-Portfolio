@@ -52,6 +52,25 @@ export interface FutureImprovement {
   icon?:       string; // emoji or icon name hint
 }
 
+/** Screenshot image item with alt text and optional caption */
+export interface ProjectScreenshot {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
+/** Software architecture section data */
+export interface ProjectArchitectureData {
+  layers: Array<[string, string[]]>;
+  image?: string | null;
+}
+
+/** Database design section data */
+export interface ProjectDatabaseData {
+  image?: string | null;
+  entities?: string[];
+}
+
 /** Project overview prose split into three prompts */
 export interface ProjectOverviewData {
   problem:    string; // What problem this solves
@@ -90,11 +109,28 @@ export interface Project {
   };
   /** Path inside /public — null = TODO placeholder */
   thumbnail: string | null;
+  /** Optional screenshot image URL (replaces placeholder banner when set) */
+  image?: string | null;
+  /** Two-stop hex gradient colours for the placeholder banner */
+  gradientColors?: [string, string];
+  /** Optional architecture layers for the diagram: [layerName, technologies] */
+  layers?: Array<[string, string[]]>;
+  /** Full software architecture data (layers + optional static diagram image) */
+  architecture?: ProjectArchitectureData;
+  /** Database design data (optional ER diagram image + core entities) */
+  database?: ProjectDatabaseData;
+  /** Optional rich screenshot items (falls back to `images` strings) */
+  screenshots?: ProjectScreenshot[];
   images: string[];
   /** Whether to show on the home page featured section */
   featured: boolean;
 
   /* ── Rich case-study fields (optional for backwards compat) ── */
+
+  /** 3 concise recruiter-focused highlights of what was delivered */
+  recruiterSummary?: string[];
+  /** Key engineering skills demonstrated in this project */
+  skillsDemonstrated?: string[];
 
   /** My specific contribution description (for ContributionCard) */
   myContribution?: string;

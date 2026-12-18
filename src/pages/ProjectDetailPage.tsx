@@ -1,296 +1,441 @@
 /**
  * ProjectDetailPage.tsx
  * ─────────────────────────────────────────────────────────────
- * Full case study detail page served at /projects/:slug.
+ * Dedicated case-study page served at `/projects/:slug`.
  *
- * Layout (desktop): sticky sidebar TOC + main content column
- * Layout (mobile):  single column, sidebar hidden
- *
- * Sections (in order):
- *   ProjectHero → Overview → Contribution → Features →
- *   Tech Stack → Architecture → Database → Screenshots →
- *   Video Demo → Challenges → Learnings → Roadmap → Related
- *
- * To add a new project: add an entry to src/data/projects.ts.
- * Zero component changes needed.
+ * Features:
+ *   - Dynamic per-project SEO (<title>, meta description, canonical,
+ *     Open Graph, Twitter tags, JSON-LD SoftwareSourceCode)
+ *   - Hero with Recruiter summary + "At a glance" strip
+ *   - 230px sticky numbered "On this page" sidebar (swipeable bar < 1000px)
+ *   - 12 ordered sections dynamically hiding empty text sections
+ *   - Previous & Next project navigation cards (wrapping around)
+ *   - Closing CTA card with real mailto + View all projects link
+ *   - Friendly 404 view for unknown slugs
  */
 
-import { useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { FiArrowLeft } from 'react-icons/fi';
+import { useEffect, useMemo } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { PageWrapper } from '@/components/layout/PageWrapper';
 import {
+  ArchitecturePlaceholder,
+  ChallengeTimeline,
+  ContributionCard,
+  CsArrowLeftIcon,
+  CsArrowRightIcon,
+  CsMailIcon,
+  DatabasePlaceholder,
+  FeatureGrid,
+  FutureRoadmap,
+  Gallery,
+  GlassCard,
+  LearningTimeline,
   ProjectHero,
   ProjectOverview,
-  ContributionCard,
-  FeatureGrid,
-  TechnologySection,
-  ArchitecturePlaceholder,
-  DatabasePlaceholder,
-  Gallery,
-  VideoSection,
-  ChallengeTimeline,
-  LearningTimeline,
-  FutureRoadmap,
   RelatedProjects,
   StickySidebar,
+  TechnologySection,
+  VideoSection,
+  type TocItem,
 } from '@/components/sections/CaseStudy';
-import { getProjectBySlug, getRelatedProjects } from '@/data/projects';
-import { fadeInUp, staggerContainer } from '@/lib/motion';
-import type { TocItem } from '@/components/sections/CaseStudy';
+import '@/components/sections/CaseStudy/CaseStudy.css';
+import { getProjectBySlug, getRelatedProjects, projects } from '@/data/projects';
+import { publicProfile } from '@/data/publicProfile';
+import type { Project } from '@/types/project.types';
 
-/* ── Table of contents definition ──────────────────────────── */
-const TOC_ITEMS: TocItem[] = [
-  { id: 'overview',       label: 'Overview'         },
-  { id: 'contribution',   label: 'My Contribution'  },
-  { id: 'features',       label: 'Key Features'     },
-  { id: 'tech-stack',     label: 'Tech Stack'       },
-  { id: 'architecture',   label: 'Architecture'     },
-  { id: 'database',       label: 'Database'         },
-  { id: 'screenshots',    label: 'Screenshots'      },
-  { id: 'demo',           label: 'Video Demo'       },
-  { id: 'challenges',     label: 'Challenges'       },
-  { id: 'learnings',      label: 'What I Learned'   },
-  { id: 'roadmap',        label: 'Future Plans'     },
-  { id: 'related',        label: 'Related Projects' },
-];
+const SITE_ORIGIN = 'https://madushan-ahk.vercel.app';
 
-/* ── 404 for unknown slugs ──────────────────────────────────── */
+function upsertMeta(attr: 'name' | 'property', key: string, value: string): () => void {
+  let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
+  const created = !el;
+  const prev = el?.getAttribute('content') ?? null;
+
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', value);
+
+  return () => {
+    if (!el) return;
+    if (created) {
+      el.remove();
+    } else if (prev !== null) {
+      el.setAttribute('content', prev);
+    }
+  };
+}
+
+function upsertCanonical(href: string): () => void {
+  let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  const created = !link;
+  const prev = link?.getAttribute('href') ?? null;
+
+  if (!link) {
+    link = document.createElement('link');
+    link.setAttribute('rel', 'canonical');
+    document.head.appendChild(link);
+  }
+  link.setAttribute('href', href);
+
+  return () => {
+    if (!link) return;
+    if (created) {
+      link.remove();
+    } else if (prev !== null) {
+      link.setAttribute('href', prev);
+    }
+  };
+}
+
+function useProjectSeo(project: Project | undefined, slug: string) {
+  useEffect(() => {
+    const prevTitle = document.title;
+    const cleanups: Array<() => void> = [];
+
+    if (!project) {
+      document.title = `Project Not Found | ${publicProfile.name}`;
+      return () => {
+        document.title = prevTitle;
+      };
+    }
+
+    const pageTitle = `${project.title} | ${publicProfile.name}`;
+    const description = project.shortDescription;
+    const canonicalUrl = `${SITE_ORIGIN}/projects/${project.slug}`;
+    const firstScreenshot =
+      project.screenshots?.[0]?.src ??
+      project.images[0] ??
+      project.image ??
+      project.thumbnail ??
+      null;
+    const ogImage = firstScreenshot
+      ? firstScreenshot.startsWith('http')
+        ? firstScreenshot
+        : `${SITE_ORIGIN}${firstScreenshot}`
+      : `${SITE_ORIGIN}/favicon.svg`;
+
+    document.title = pageTitle;
+
+    cleanups.push(upsertCanonical(canonicalUrl));
+    cleanups.push(upsertMeta('name', 'description', description));
+    cleanups.push(upsertMeta('property', 'og:type', 'article'));
+    cleanups.push(upsertMeta('property', 'og:title', pageTitle));
+    cleanups.push(upsertMeta('property', 'og:description', description));
+    cleanups.push(upsertMeta('property', 'og:url', canonicalUrl));
+    cleanups.push(upsertMeta('property', 'og:image', ogImage));
+    cleanups.push(upsertMeta('name', 'twitter:title', pageTitle));
+    cleanups.push(upsertMeta('name', 'twitter:description', description));
+    cleanups.push(upsertMeta('name', 'twitter:image', ogImage));
+
+    // Structured data (JSON-LD SoftwareSourceCode)
+    const scriptId = 'project-case-study-jsonld';
+    document.getElementById(scriptId)?.remove();
+    const jsonLd = document.createElement('script');
+    jsonLd.id = scriptId;
+    jsonLd.type = 'application/ld+json';
+    jsonLd.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareSourceCode',
+      name: project.title,
+      description,
+      url: canonicalUrl,
+      dateCreated: String(project.year),
+      programmingLanguage: project.technologies,
+      author: {
+        '@type': 'Person',
+        name: publicProfile.name,
+        url: `${SITE_ORIGIN}/`,
+      },
+      ...(project.links.github ? { codeRepository: project.links.github } : {}),
+    });
+    document.head.appendChild(jsonLd);
+    cleanups.push(() => jsonLd.remove());
+
+    return () => {
+      document.title = prevTitle;
+      cleanups.forEach((fn) => fn());
+    };
+  }, [project, slug]);
+}
+
 function ProjectNotFound({ slug }: { slug: string }) {
   return (
     <PageWrapper>
-      <div
-        style={{
-          minHeight: '80vh',
-          background: 'var(--bg)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: 'clamp(2rem, 8vw, 6rem) clamp(1.25rem, 5vw, 4rem)',
-        }}
-      >
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          animate="visible"
-          style={{
-            maxWidth: '500px',
-            width: '100%',
-            textAlign: 'center',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: '1.25rem',
-          }}
-        >
-          <motion.div
-            variants={fadeInUp}
-            style={{
-              fontSize: '3rem',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '80px',
-              height: '80px',
-              borderRadius: '20px',
-              background: 'rgba(99,102,241,0.08)',
-              border: '1px solid rgba(99,102,241,0.20)',
-            }}
-          >
-            🔍
-          </motion.div>
+      <div className="cs-page">
+        <div className="cs-ambient" aria-hidden="true">
+          <div className="cs-grid-bg" />
+          <div className="cs-ambient-orb cs-ambient-orb--tr" />
+        </div>
 
-          <motion.h1
-            variants={fadeInUp}
-            style={{
-              fontFamily: 'var(--font-display)',
-              fontWeight: 800,
-              fontSize: 'clamp(1.5rem, 3vw, 2rem)',
-              color: 'var(--text-primary)',
-              margin: 0,
-            }}
-          >
-            Project not found
-          </motion.h1>
-
-          <motion.p
-            variants={fadeInUp}
-            style={{
-              fontFamily: 'var(--font-sans)',
-              fontSize: '0.9375rem',
-              color: 'var(--text-secondary)',
-              lineHeight: 1.7,
-              margin: 0,
-            }}
-          >
-            No project with slug <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-primary-400)' }}>{slug}</code> was found.
-          </motion.p>
-
-          <motion.div variants={fadeInUp}>
-            <Link
-              to="/#projects"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                fontFamily: 'var(--font-sans)',
-                fontSize: '0.9rem',
-                fontWeight: 600,
-                color: 'var(--color-primary-400)',
-                textDecoration: 'none',
-                padding: '10px 20px',
-                borderRadius: '10px',
-                background: 'rgba(99,102,241,0.08)',
-                border: '1px solid rgba(99,102,241,0.20)',
-                transition: 'background 0.2s',
-              }}
-            >
-              <FiArrowLeft size={15} />
-              Back to Portfolio
+        <div className="cs-notfound">
+          <GlassCard className="cs-notfound-card">
+            <span className="cs-pill cs-pill--type">404</span>
+            <h1 className="cs-section-title">Project not found</h1>
+            <p className="cs-prose">
+              We couldn’t find a case study matching <code>{slug}</code>. It may
+              have been renamed or removed.
+            </p>
+            <Link to="/#projects" className="cs-btn-primary">
+              <CsArrowLeftIcon size={15} />
+              <span>Back to Projects</span>
             </Link>
-          </motion.div>
-        </motion.div>
+          </GlassCard>
+        </div>
       </div>
     </PageWrapper>
   );
 }
 
-/* ── Main page ──────────────────────────────────────────────── */
+interface ActiveSectionSpec {
+  id: string;
+  label: string;
+}
+
 export default function ProjectDetailPage() {
-  const { slug } = useParams<{ slug: string }>();
+  const { slug = '' } = useParams<{ slug: string }>();
+  const location = useLocation();
   const project = slug ? getProjectBySlug(slug) : undefined;
 
+  useProjectSeo(project, slug);
+
+  // Scroll to top (or matching hash section) on every route change
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    const prevTitle = document.title;
-    if (project) {
-      document.title = `${project.title} — Madushan A.H.K.`;
+    if (location.hash) {
+      const targetId = location.hash.replace('#', '');
+      const frame = requestAnimationFrame(() => {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        document.getElementById(targetId)?.scrollIntoView({
+          behavior: reduced ? 'auto' : 'smooth',
+          block: 'start',
+        });
+      });
+      return () => cancelAnimationFrame(frame);
     }
-    return () => {
-      document.title = prevTitle;
-    };
-  }, [slug, project]);
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    return undefined;
+  }, [slug, location.hash]);
+
+  const relatedList = useMemo(() => {
+    if (!project) return [];
+    const explicitlyRelated = project.relatedSlugs
+      ? getRelatedProjects(project.relatedSlugs)
+      : [];
+    if (explicitlyRelated.length > 0) return explicitlyRelated;
+    return projects.filter((p) => p.slug !== project.slug).slice(0, 3);
+  }, [project]);
+
+  // Build ordered list of visible sections (empty text sections omitted from both page & sidebar)
+  const activeSections: ActiveSectionSpec[] = useMemo(() => {
+    if (!project) return [];
+
+    const hasTechGroups =
+      Boolean(project.techStack) &&
+      Object.values(project.techStack ?? {}).some(
+        (arr) => Array.isArray(arr) && arr.length > 0
+      );
+
+    const list: ActiveSectionSpec[] = [];
+    if (project.overview) list.push({ id: 'overview', label: 'Overview' });
+    if (project.myContribution) list.push({ id: 'contribution', label: 'My Contribution' });
+    if (project.features.length > 0) list.push({ id: 'features', label: 'Key Features' });
+    if (hasTechGroups) list.push({ id: 'tech-stack', label: 'Tech Stack' });
+    list.push({ id: 'architecture', label: 'Architecture' });
+    list.push({ id: 'database', label: 'Database' });
+    list.push({ id: 'screenshots', label: 'Screenshots' });
+    list.push({ id: 'demo', label: 'Video Demo' });
+    if (project.challenges && project.challenges.length > 0) {
+      list.push({ id: 'challenges', label: 'Challenges' });
+    }
+    if (project.learnings && project.learnings.length > 0) {
+      list.push({ id: 'learnings', label: 'What I Learned' });
+    }
+    if (project.futureImprovements && project.futureImprovements.length > 0) {
+      list.push({ id: 'roadmap', label: 'Future Plans' });
+    }
+    if (relatedList.length > 0) {
+      list.push({ id: 'related', label: 'Related Projects' });
+    }
+    return list;
+  }, [project, relatedList.length]);
+
+  const tocItems: TocItem[] = activeSections;
 
   if (!project) {
-    return <ProjectNotFound slug={slug ?? 'unknown'} />;
+    return <ProjectNotFound slug={slug || 'unknown'} />;
   }
 
-  const relatedProjects = project.relatedSlugs
-    ? getRelatedProjects(project.relatedSlugs)
-    : [];
+  const totalSections = activeSections.length;
+  const indexOf = (id: string) => activeSections.findIndex((s) => s.id === id) + 1;
+
+  // Previous / Next project cards wrapping around `projects`
+  const currentIdx = projects.findIndex((p) => p.slug === project.slug);
+  const prevProject =
+    projects[(currentIdx - 1 + projects.length) % projects.length] ?? project;
+  const nextProject = projects[(currentIdx + 1) % projects.length] ?? project;
 
   return (
     <PageWrapper>
-      {/* Hero — full width above the two-column layout */}
-      <ProjectHero project={project} />
+      <div key={project.slug} className="cs-page">
+        {/* Background grid + ambient indigo/cyan orbs */}
+        <div className="cs-ambient" aria-hidden="true">
+          <div className="cs-grid-bg" />
+          <div className="cs-ambient-orb cs-ambient-orb--tr" />
+          <div className="cs-ambient-orb cs-ambient-orb--bl" />
+        </div>
 
-      {/* Page content area */}
-      <div
-        style={{
-          maxWidth: '1200px',
-          margin: '0 auto',
-          padding: '0 clamp(1.25rem, 5vw, 4rem)',
-        }}
-      >
-        {/* Divider */}
-        <div
-          style={{
-            height: '1px',
-            background: 'linear-gradient(90deg, transparent, var(--border), transparent)',
-            marginBottom: 'clamp(2rem, 4vw, 3rem)',
-          }}
-        />
+        {/* Hero + Recruiter Summary + At-a-glance strip */}
+        <ProjectHero project={project} />
 
-        {/* Two-column layout: sidebar + content */}
-        <div
-          style={{
-            display: 'flex',
-            gap: '3rem',
-            alignItems: 'flex-start',
-          }}
-        >
-          {/*
-           * Sticky Sidebar — desktop only
-           * Hidden via CSS at narrow viewports.
-           */}
-          <div
-            id="toc-sidebar-wrapper"
-            style={{ flexShrink: 0 }}
-            className="toc-sidebar-wrapper"
-          >
-            <StickySidebar items={TOC_ITEMS} />
-          </div>
+        {/* Two-column Body Shell: Sticky "On this page" sidebar + Case Study sections */}
+        <div className="cs-container">
+          <div className="cs-body-shell">
+            <StickySidebar items={tocItems} />
 
-          {/* Main content column */}
-          <div
-            style={{
-              flex: 1,
-              minWidth: 0,
-              paddingBottom: '4rem',
-            }}
-          >
-            {/* Overview */}
-            {project.overview && (
-              <ProjectOverview overview={project.overview} />
-            )}
+            <div className="cs-main">
+              {project.overview && (
+                <ProjectOverview
+                  overview={project.overview}
+                  sectionIndex={indexOf('overview')}
+                  totalSections={totalSections}
+                />
+              )}
 
-            {/* My Contribution */}
-            {project.myContribution && (
-              <ContributionCard project={project} />
-            )}
+              {project.myContribution && (
+                <ContributionCard
+                  project={project}
+                  sectionIndex={indexOf('contribution')}
+                  totalSections={totalSections}
+                />
+              )}
 
-            {/* Features */}
-            {project.features.length > 0 && (
-              <FeatureGrid features={project.features} />
-            )}
+              {project.features.length > 0 && (
+                <FeatureGrid
+                  features={project.features}
+                  sectionIndex={indexOf('features')}
+                  totalSections={totalSections}
+                />
+              )}
 
-            {/* Tech Stack */}
-            {project.techStack && (
-              <TechnologySection techStack={project.techStack} />
-            )}
+              {project.techStack && indexOf('tech-stack') > 0 && (
+                <TechnologySection
+                  techStack={project.techStack}
+                  sectionIndex={indexOf('tech-stack')}
+                  totalSections={totalSections}
+                />
+              )}
 
-            {/* Architecture */}
-            <ArchitecturePlaceholder />
+              <ArchitecturePlaceholder
+                project={project}
+                sectionIndex={indexOf('architecture')}
+                totalSections={totalSections}
+              />
 
-            {/* Database */}
-            <DatabasePlaceholder />
+              <DatabasePlaceholder
+                project={project}
+                sectionIndex={indexOf('database')}
+                totalSections={totalSections}
+              />
 
-            {/* Screenshots */}
-            <Gallery images={project.images} projectTitle={project.title} />
+              <Gallery
+                project={project}
+                sectionIndex={indexOf('screenshots')}
+                totalSections={totalSections}
+              />
 
-            {/* Video Demo */}
-            <VideoSection demoUrl={project.links.demo} projectTitle={project.title} />
+              <VideoSection
+                project={project}
+                sectionIndex={indexOf('demo')}
+                totalSections={totalSections}
+              />
 
-            {/* Challenges */}
-            {project.challenges && project.challenges.length > 0 && (
-              <ChallengeTimeline challenges={project.challenges} />
-            )}
+              {project.challenges && project.challenges.length > 0 && (
+                <ChallengeTimeline
+                  challenges={project.challenges}
+                  sectionIndex={indexOf('challenges')}
+                  totalSections={totalSections}
+                />
+              )}
 
-            {/* What I Learned */}
-            {project.learnings && project.learnings.length > 0 && (
-              <LearningTimeline learnings={project.learnings} />
-            )}
+              {project.learnings && project.learnings.length > 0 && (
+                <LearningTimeline
+                  learnings={project.learnings}
+                  sectionIndex={indexOf('learnings')}
+                  totalSections={totalSections}
+                />
+              )}
 
-            {/* Future Improvements */}
-            {project.futureImprovements && project.futureImprovements.length > 0 && (
-              <FutureRoadmap improvements={project.futureImprovements} />
-            )}
+              {project.futureImprovements && project.futureImprovements.length > 0 && (
+                <FutureRoadmap
+                  improvements={project.futureImprovements}
+                  sectionIndex={indexOf('roadmap')}
+                  totalSections={totalSections}
+                />
+              )}
 
-            {/* Related Projects */}
-            <RelatedProjects projects={relatedProjects} />
+              {relatedList.length > 0 && (
+                <RelatedProjects
+                  projects={relatedList}
+                  sectionIndex={indexOf('related')}
+                  totalSections={totalSections}
+                />
+              )}
+
+              {/* Previous & Next Project Navigation (wraps around) */}
+              <nav
+                className="cs-prevnext-grid"
+                aria-label="Previous and next project"
+              >
+                <Link
+                  to={`/projects/${prevProject.slug}`}
+                  className="cs-card cs-prevnext-card"
+                >
+                  <span className="cs-prevnext-dir">
+                    <CsArrowLeftIcon size={14} />
+                    <span>Previous project</span>
+                  </span>
+                  <span className="cs-prevnext-title">{prevProject.title}</span>
+                </Link>
+
+                <Link
+                  to={`/projects/${nextProject.slug}`}
+                  className="cs-card cs-prevnext-card cs-prevnext-card--next"
+                >
+                  <span className="cs-prevnext-dir">
+                    <span>Next project</span>
+                    <CsArrowRightIcon size={14} />
+                  </span>
+                  <span className="cs-prevnext-title">{nextProject.title}</span>
+                </Link>
+              </nav>
+
+              {/* Closing Call-to-Action Card */}
+              <GlassCard className="cs-cta-card">
+                <h2 className="cs-cta-heading">Interested in what I build?</h2>
+                <p className="cs-cta-text">
+                  I am open to internship opportunities and project collaborations.
+                  Let’s talk.
+                </p>
+                <div className="cs-cta-actions">
+                  <a
+                    href={`mailto:${publicProfile.email}`}
+                    className="cs-btn-primary"
+                  >
+                    <CsMailIcon size={16} />
+                    <span>Contact me</span>
+                  </a>
+                  <Link to="/#projects" className="cs-btn-secondary">
+                    <span>View all projects</span>
+                    <CsArrowRightIcon size={15} />
+                  </Link>
+                </div>
+              </GlassCard>
+            </div>
           </div>
         </div>
       </div>
-
-      {/* Responsive sidebar CSS */}
-      <style>{`
-        @media (max-width: 900px) {
-          .toc-sidebar-wrapper {
-            display: none !important;
-          }
-        }
-      `}</style>
     </PageWrapper>
   );
 }
