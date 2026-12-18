@@ -1,545 +1,447 @@
 /**
  * About.tsx — Section Organism
  * ─────────────────────────────────────────────────────────────
- * Recruiter-focused About section with:
- *   Left  — professional image (or monogram fallback)
- *   Right — bio paragraphs, interest tags, quick-facts card
- *   Below — animated stat cards (CountUp on scroll)
+ * Redesigned About Me section:
+ *   - Whole-heading gradient "About Me" (100deg, text -> accent)
+ *   - Sticky 5fr left column: 3D Holographic ID card (photo or M monogram)
+ *     + Quick Facts glass card
+ *   - 7fr right column: Role + location chip, 3 bio paragraphs with
+ *     typographic apostrophes, Interests glass chips, and live Degree
+ *     progress card derived from existing graduation & status data
+ *   - Full-width 4-column Stats row with 1.2s ease-out count-ups and
+ *     gradient-stroked 76x38 SVG infinity symbol
  *
- * Data sources:
- *   src/data/about.ts        — bio, quickFacts, interests, statCards
- *   src/data/publicProfile.ts — name, profileImage
- *
- * Animation sequence (whileInView):
- *   Section enters → staggerContainer fires children
- *   Image fades in from left, content fades in from right
- *   Stat cards scale in with stagger delay
+ * Single data sources: src/data/about.ts & src/data/publicProfile.ts
  */
 
-import { motion } from 'framer-motion';
-import { SectionHeading } from '@/components/ui/SectionHeading';
-import { StatsCard } from '@/components/ui/StatsCard';
-import { publicProfile } from '@/data/publicProfile';
-import { quickFacts, interests, bio, statCards } from '@/data/about';
+import type React from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { SECTION_IDS } from '@/constants';
-import {
-  staggerContainer,
-  fadeInUp,
-  fadeInLeft,
-  fadeInRight,
-} from '@/lib/motion';
+import { bio, interests, quickFacts, statCards, type StatCard } from '@/data/about';
+import { publicProfile } from '@/data/publicProfile';
+import { AboutCheckIcon, AboutIcon, AboutInfinityMark } from './AboutIcons';
+import './About.css';
 
-/* ── Icon imports (Quick-facts + Stats) ────────────────────── */
-import {
-  FiUser, FiBook, FiAward, FiCalendar, FiMapPin,
-  FiCode, FiLayers, FiTrendingUp, FiCheckCircle,
-} from 'react-icons/fi';
+const ID_STATUS_TEXT = 'SLIIT · 2024–Present';
 
-const ICON_MAP: Record<string, React.ReactElement> = {
-  FiUser:       <FiUser />,
-  FiBook:       <FiBook />,
-  FiAward:      <FiAward />,
-  FiCalendar:   <FiCalendar />,
-  FiMapPin:     <FiMapPin />,
-  FiCode:       <FiCode />,
-  FiLayers:     <FiLayers />,
-  FiTrendingUp: <FiTrendingUp />,
-};
+function toTypographicApostrophes(text: string): string {
+  return text.replace(/'/g, '’');
+}
 
-/* ── Shared section background decoration ─────────────────── */
-function AboutMeshBackground() {
+function parseYear(text: string | undefined): number | null {
+  if (!text) return null;
+  const match = text.match(/\b(20\d{2})\b/);
+  return match?.[1] ? Number.parseInt(match[1], 10) : null;
+}
+
+/* ── Shared Reveal Hook (IntersectionObserver, fires once) ─── */
+function useRevealOnce<T extends HTMLElement>(threshold = 0.12) {
+  const ref = useRef<T>(null);
+  const [visible, setVisible] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || visible) return;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisible(true);
+          observer.unobserve(el);
+        }
+      },
+      { threshold }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [threshold, visible]);
+
+  return { ref, visible };
+}
+
+/* ── Pointer-Lit Glass Card Wrapper ────────────────────────── */
+interface AboutGlassCardProps extends React.HTMLAttributes<HTMLDivElement> {
+  children: React.ReactNode;
+}
+
+function AboutGlassCard({
+  children,
+  className = '',
+  onPointerMove,
+  ...rest
+}: AboutGlassCardProps) {
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  const handleMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const el = cardRef.current;
+    if (el) {
+      const rect = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+      el.style.setProperty('--my', `${event.clientY - rect.top}px`);
+    }
+    onPointerMove?.(event);
+  };
+
   return (
     <div
-      aria-hidden="true"
-      style={{
-        position: 'absolute',
-        inset: 0,
-        overflow: 'hidden',
-        pointerEvents: 'none',
-        zIndex: 0,
-      }}
+      ref={cardRef}
+      className={`about-glass-card ${className}`.trim()}
+      onPointerMove={handleMove}
+      {...rest}
     >
-      {/* Left radial glow */}
-      <div
-        style={{
-          position: 'absolute',
-          top: '10%',
-          left: '-10%',
-          width: '50vw',
-          height: '50vw',
-          maxWidth: '600px',
-          maxHeight: '600px',
-          background:
-            'radial-gradient(circle, rgba(99,102,241,0.10) 0%, transparent 65%)',
-          borderRadius: '50%',
-          filter: 'blur(60px)',
-        }}
-      />
-      {/* Right mid glow */}
-      <div
-        style={{
-          position: 'absolute',
-          bottom: '5%',
-          right: '-5%',
-          width: '35vw',
-          height: '35vw',
-          maxWidth: '450px',
-          maxHeight: '450px',
-          background:
-            'radial-gradient(circle, rgba(139,92,246,0.08) 0%, transparent 70%)',
-          borderRadius: '50%',
-          filter: 'blur(50px)',
-        }}
-      />
+      {children}
     </div>
   );
 }
 
-/* ── Profile image / monogram ──────────────────────────────── */
-function AboutAvatar() {
-  const hasImage = !!publicProfile.profileImage;
+/* ── Holographic 3D ID Card ────────────────────────────────── */
+function HolographicIdCard() {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const photoUrl = publicProfile.profileImage;
+  const monogram = publicProfile.firstName.charAt(0).toUpperCase() || 'M';
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const el = cardRef.current;
+    if (!el || typeof window === 'undefined') return;
+    if (
+      !window.matchMedia('(hover: hover)').matches ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    const rect = el.getBoundingClientRect();
+    const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+
+    const rotateY = (x - 0.5) * 16;
+    const rotateX = -(y - 0.5) * 16;
+
+    el.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+    el.style.setProperty('--hx', `${(x * 100).toFixed(1)}%`);
+    el.style.setProperty('--hy', `${(y * 100).toFixed(1)}%`);
+  };
+
+  const handlePointerLeave = () => {
+    const el = cardRef.current;
+    if (!el) return;
+    el.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    el.style.setProperty('--hx', '50%');
+    el.style.setProperty('--hy', '50%');
+  };
 
   return (
-    <motion.div
-      variants={fadeInLeft}
-      style={{
-        position: 'relative',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'flex-start',
-      }}
-    >
-      {/* Outer decoration frame */}
+    <div className="about-id-stage">
       <div
-        style={{
-          position: 'relative',
-          width: 'clamp(240px, 28vw, 380px)',
-          flexShrink: 0,
-        }}
+        ref={cardRef}
+        className="about-id-card"
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
       >
-        {/* Offset accent box */}
-        <div
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            top: '16px',
-            left: '16px',
-            right: '-16px',
-            bottom: '-16px',
-            borderRadius: '1.25rem',
-            background:
-              'linear-gradient(135deg, rgba(99,102,241,0.20) 0%, rgba(139,92,246,0.15) 100%)',
-            border: '1px solid rgba(99,102,241,0.20)',
-            zIndex: 0,
-          }}
-        />
+        {/* Top uppercase name tag */}
+        <span className="about-id-top-tag">{publicProfile.name.toUpperCase()}</span>
 
-        {/* Main image container */}
-        <div
-          style={{
-            position: 'relative',
-            zIndex: 1,
-            width: '100%',
-            aspectRatio: '4 / 5',
-            borderRadius: '1.25rem',
-            overflow: 'hidden',
-            background: hasImage
-              ? 'transparent'
-              : 'linear-gradient(145deg, #1e1b4b 0%, #312e81 50%, #1e1b4b 100%)',
-            border: '2px solid rgba(99,102,241,0.30)',
-            boxShadow:
-              '0 24px 60px rgba(0,0,0,0.25), 0 0 0 1px rgba(99,102,241,0.15)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          {hasImage ? (
-            <img
-              src={publicProfile.profileImage!}
-              alt={`${publicProfile.name} — professional photo`}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                objectPosition: 'top center',
-              }}
-            />
-          ) : (
-            /* Replace About Image — set publicProfile.profileImage in
-               src/data/publicProfile.ts pointing to /public/images/your-photo.jpg */
-            <div style={{ textAlign: 'center', padding: '2rem' }}>
-              <div
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  fontSize: 'clamp(3.5rem, 8vw, 6rem)',
-                  fontWeight: 800,
-                  background: 'linear-gradient(135deg, #818cf8, #a78bfa)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  backgroundClip: 'text',
-                  lineHeight: 1,
-                  userSelect: 'none',
-                }}
-              >
-                M
-              </div>
-              <p
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.6rem',
-                  color: 'rgba(139,92,246,0.55)',
-                  letterSpacing: '0.12em',
-                  textTransform: 'uppercase',
-                  marginTop: '0.75rem',
-                }}
-              >
-                photo coming soon
-              </p>
-            </div>
-          )}
+        {/* Photo or M monogram fallback */}
+        {photoUrl ? (
+          <img
+            src={"/images/about me/linkedin pic.png"}
+            alt={`${publicProfile.name} — ${publicProfile.title}`}
+            className="about-id-photo"
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <div className="about-id-monogram-wrap">
+            <span className="about-id-monogram" aria-hidden="true">
+              {monogram}
+            </span>
+            <p className="about-id-caption">Photo coming soon</p>
+          </div>
+        )}
+
+        {/* Bottom status pill */}
+        <div className="about-id-status">
+          <AboutCheckIcon size={15} className="about-id-status-icon" />
+          <span>{ID_STATUS_TEXT}</span>
         </div>
 
-        {/* Floating experience tag */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.7 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.6, type: 'spring', stiffness: 300, damping: 20 }}
-          style={{
-            position: 'absolute',
-            bottom: '-12px',
-            right: '-12px',
-            zIndex: 2,
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '8px 16px',
-            borderRadius: '999px',
-            backdropFilter: 'blur(12px)',
-            WebkitBackdropFilter: 'blur(12px)',
-            background: 'rgba(15,23,42,0.88)',
-            border: '1px solid rgba(99,102,241,0.35)',
-            boxShadow: '0 4px 24px rgba(0,0,0,0.35)',
-          }}
-        >
-          <FiCheckCircle
-            size={14}
-            style={{ color: '#10b981', flexShrink: 0 }}
-          />
-          <span
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.7rem',
-              color: '#94a3b8',
-              letterSpacing: '0.04em',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            SLIIT · 2024–Present
-          </span>
-        </motion.div>
+        {/* Decorative brackets, holographic sheen, and scan line */}
+        <span className="about-id-bracket about-id-bracket--tl" aria-hidden="true" />
+        <span className="about-id-bracket about-id-bracket--br" aria-hidden="true" />
+        <span className="about-id-sheen" aria-hidden="true" />
+        <span className="about-id-scan" aria-hidden="true" />
       </div>
-    </motion.div>
+    </div>
   );
 }
 
-/* ── Quick-facts card ──────────────────────────────────────── */
+/* ── Quick Facts Card (Left Column) ────────────────────────── */
 function QuickFactsCard() {
   return (
-    <motion.div
-      variants={fadeInUp}
-      style={{
-        padding: 'clamp(1rem, 3vw, 1.5rem)',
-        borderRadius: '1rem',
-        background: 'var(--surface)',
-        border: '1px solid var(--border)',
-        backdropFilter: 'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
-      }}
-    >
-      {/* Card title */}
-      <p
-        style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: '0.7rem',
-          color: 'var(--color-primary-400)',
-          letterSpacing: '0.1em',
-          textTransform: 'uppercase',
-          marginBottom: '1rem',
-        }}
-      >
-        Quick Facts
-      </p>
-
-      <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+    <AboutGlassCard className="about-facts-card">
+      <ul className="about-facts-list" aria-label="Quick facts">
         {quickFacts.map((fact) => (
-          <li
-            key={fact.label}
-            style={{
-              display: 'flex',
-              alignItems: 'flex-start',
-              gap: '0.75rem',
-            }}
-          >
-            {/* Icon */}
-            <span
-              aria-hidden="true"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '28px',
-                height: '28px',
-                borderRadius: '6px',
-                background: 'rgba(99,102,241,0.08)',
-                color: 'var(--color-primary-400)',
-                fontSize: '0.85rem',
-                flexShrink: 0,
-                marginTop: '1px',
-              }}
-            >
-              {ICON_MAP[fact.iconKey]}
+          <li key={fact.label} className="about-fact-row">
+            <span className="about-fact-icon" aria-hidden="true">
+              <AboutIcon iconKey={fact.iconKey} size={18} />
             </span>
-
-            <div>
-              <dt
-                style={{
-                  fontFamily: 'var(--font-sans)',
-                  fontSize: '0.7rem',
-                  color: 'var(--text-muted)',
-                  fontWeight: 500,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.06em',
-                  marginBottom: '1px',
-                }}
-              >
-                {fact.label}
-              </dt>
-              <dd
-                style={{
-                  fontFamily: 'var(--font-sans)',
-                  fontSize: '0.88rem',
-                  color: 'var(--text-primary)',
-                  fontWeight: 600,
-                  margin: 0,
-                }}
-              >
-                {fact.value}
-              </dd>
+            <div className="about-fact-body">
+              <span className="about-fact-label">{fact.label}</span>
+              <span className="about-fact-value">{fact.value}</span>
             </div>
           </li>
         ))}
       </ul>
-    </motion.div>
+    </AboutGlassCard>
   );
 }
 
-/* ── Main About component ──────────────────────────────────── */
+/* ── Degree Progress Card (Right Column) ───────────────────── */
+function DegreeProgressCard() {
+  const { ref, visible } = useRevealOnce<HTMLDivElement>(0.2);
+
+  const degreeInfo = useMemo(() => {
+    const startYear = parseYear(ID_STATUS_TEXT);
+    const gradFact = quickFacts.find((f) => f.label.toLowerCase() === 'graduating');
+    const gradYear = parseYear(gradFact?.value);
+    const degree = quickFacts.find((f) => f.label.toLowerCase() === 'degree')?.value;
+    const university = quickFacts.find((f) => f.label.toLowerCase() === 'university')?.value;
+
+    if (!startYear || !gradYear || gradYear <= startYear) return null;
+
+    const startMs = new Date(startYear, 0, 1).getTime();
+    const endMs = new Date(gradYear, 0, 1).getTime();
+    const nowMs = Date.now();
+    const ratio = Math.max(0, Math.min(1, (nowMs - startMs) / (endMs - startMs)));
+    const percent = Math.round(ratio * 100);
+
+    const years: number[] = [];
+    for (let y = startYear; y <= gradYear; y++) {
+      years.push(y);
+    }
+
+    return {
+      degree: degree ?? 'BSc (Hons) in IT',
+      university: university ?? 'SLIIT',
+      gradYear,
+      percent,
+      years,
+    };
+  }, []);
+
+  if (!degreeInfo) return null;
+
+  const fillPct = visible ? degreeInfo.percent : 0;
+
+  return (
+    <div ref={ref} className={`about-reveal${visible ? ' is-visible' : ''}`}>
+      <AboutGlassCard className="about-degree-card">
+        <div className="about-degree-head">
+          <h4 className="about-degree-title">Degree progress</h4>
+          <span className="about-degree-sub">
+            {degreeInfo.degree}, {degreeInfo.university}
+          </span>
+        </div>
+
+        <div className="about-degree-track" aria-hidden="true">
+          <div className="about-degree-fill" style={{ width: `${fillPct}%` }} />
+          <div className="about-degree-marker" style={{ left: `${fillPct}%` }} />
+        </div>
+
+        <div className="about-degree-years" aria-hidden="true">
+          {degreeInfo.years.map((year) => (
+            <span key={year} className="about-degree-year">
+              {year}
+            </span>
+          ))}
+        </div>
+
+        <p className="about-degree-summary">
+          Roughly {degreeInfo.percent}% of the way through, with graduation expected in{' '}
+          {degreeInfo.gradYear}.
+        </p>
+      </AboutGlassCard>
+    </div>
+  );
+}
+
+/* ── Individual Stat Card with 1.2s Ease-Out Count-Up ──────── */
+function AboutStatCard({ stat }: { stat: StatCard }) {
+  const { ref, visible } = useRevealOnce<HTMLDivElement>(0.2);
+  const isInfinity = stat.suffix === '∞';
+
+  const [displayNumber, setDisplayNumber] = useState<number>(() => {
+    if (isInfinity) return 0;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return stat.value;
+    }
+    return 0;
+  });
+
+  useEffect(() => {
+    if (isInfinity || !visible) return;
+
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reducedMotion) {
+      setDisplayNumber(stat.value);
+      return;
+    }
+
+    const duration = 1200;
+    let startTime: number | null = null;
+    let rafId = 0;
+
+    const step = (timestamp: number) => {
+      if (startTime === null) startTime = timestamp;
+      const t = Math.min(1, (timestamp - startTime) / duration);
+      // Cubic ease-out
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplayNumber(Math.round(eased * stat.value));
+      if (t < 1) {
+        rafId = requestAnimationFrame(step);
+      }
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [isInfinity, visible, stat.value]);
+
+  return (
+    <div ref={ref} className={`about-reveal${visible ? ' is-visible' : ''}`}>
+      <AboutGlassCard
+        id={`stat-${stat.label.toLowerCase().replace(/\s+/g, '-')}`}
+        className="about-stat-card"
+      >
+        <span className="about-stat-icon" aria-hidden="true">
+          <AboutIcon iconKey={stat.iconKey} size={22} />
+        </span>
+
+        <div className="about-stat-value">
+          {isInfinity ? (
+            <AboutInfinityMark />
+          ) : (
+            <span className="about-stat-num">
+              {displayNumber}
+              {stat.suffix}
+            </span>
+          )}
+        </div>
+
+        <h4 className="about-stat-title">{stat.label}</h4>
+        <p className="about-stat-desc">{stat.description}</p>
+      </AboutGlassCard>
+    </div>
+  );
+}
+
+/* ── Main About Section ────────────────────────────────────── */
 export function About() {
+  const leftReveal = useRevealOnce<HTMLDivElement>(0.12);
+  const rightReveal = useRevealOnce<HTMLDivElement>(0.12);
+
+  const paragraphs = [
+    toTypographicApostrophes(bio.intro),
+    toTypographicApostrophes(bio.body),
+    toTypographicApostrophes(bio.closing),
+  ];
+
   return (
     <section
       id={SECTION_IDS.about}
       aria-labelledby="about-heading"
-      style={{
-        position: 'relative',
-        background: 'var(--bg)',
-        paddingBlock: 'clamp(4rem, 8vw, 8rem)',
-        overflow: 'hidden',
-      }}
+      className="about-section"
     >
-      <AboutMeshBackground />
+      {/* Subtle background grid & ambient depth */}
+      <div className="about-ambient" aria-hidden="true">
+        <div className="about-grid-bg" />
+        <div className="about-ambient-orb about-ambient-orb--tl" />
+        <div className="about-ambient-orb about-ambient-orb--br" />
+      </div>
 
-      <div
-        style={{
-          position: 'relative',
-          zIndex: 1,
-          width: '100%',
-          maxWidth: '80rem',
-          marginInline: 'auto',
-          paddingInline: 'clamp(1.25rem, 5vw, 6rem)',
-        }}
-      >
-        {/* Section heading */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
-          variants={staggerContainer}
-        >
-          <motion.div variants={fadeInUp}>
-            <SectionHeading
-              overline="Get to Know Me"
-              title={
-                <>
-                  About{' '}
-                  <span
-                    style={{
-                      background: 'linear-gradient(135deg, #6366f1 0%, #a78bfa 100%)',
-                      WebkitBackgroundClip: 'text',
-                      WebkitTextFillColor: 'transparent',
-                      backgroundClip: 'text',
-                    }}
-                  >
-                    Me
-                  </span>
-                </>
-              }
-              id="about-heading"
-            />
-          </motion.div>
-        </motion.div>
+      <div className="about-container">
+        {/* Section Heading (gradient across whole heading, no all-caps eyebrow) */}
+        <header className="about-header">
+          <h2 id="about-heading" className="about-heading">
+            About Me
+          </h2>
+        </header>
 
-        {/* Two-column layout: Image | Content */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-80px' }}
-          variants={staggerContainer}
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
-            gap: 'clamp(2.5rem, 5vw, 5rem)',
-            alignItems: 'start',
-            marginBottom: 'clamp(3rem, 6vw, 5rem)',
-          }}
-        >
-          {/* LEFT: Profile image */}
-          <AboutAvatar />
-
-          {/* RIGHT: Bio + Quick facts */}
-          <motion.div
-            variants={fadeInRight}
-            style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}
+        {/* Balanced Two-Column Grid: 5fr sticky left / 7fr right */}
+        <div className="about-grid">
+          <div
+            ref={leftReveal.ref}
+            className={`about-left about-reveal${leftReveal.visible ? ' is-visible' : ''}`}
           >
-            {/* Title */}
-            <div>
-              <h3
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  fontWeight: 800,
-                  fontSize: 'clamp(1.5rem, 3vw, 2rem)',
-                  color: 'var(--text-primary)',
-                  margin: 0,
-                  marginBottom: '0.35rem',
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                {publicProfile.title}
-              </h3>
-              <p
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.8rem',
-                  color: 'var(--color-primary-400)',
-                  margin: 0,
-                  letterSpacing: '0.04em',
-                }}
-              >
-                @ {publicProfile.location}
-              </p>
-            </div>
-
-            {/* Bio paragraphs */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              {[bio.intro, bio.body, bio.closing].map((paragraph, i) => (
-                <p
-                  key={i}
-                  style={{
-                    fontFamily: 'var(--font-sans)',
-                    fontSize: 'clamp(0.9rem, 1.5vw, 1rem)',
-                    color: 'var(--text-secondary)',
-                    lineHeight: 1.8,
-                    margin: 0,
-                    maxWidth: '60ch',
-                  }}
-                >
-                  {paragraph}
-                </p>
-              ))}
-            </div>
-
-            {/* Interests */}
-            <div>
-              <p
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.72rem',
-                  color: 'var(--text-muted)',
-                  letterSpacing: '0.08em',
-                  textTransform: 'uppercase',
-                  marginBottom: '0.75rem',
-                }}
-              >
-                Particularly Interested In
-              </p>
-              <ul
-                style={{
-                  listStyle: 'none',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '0.45rem',
-                }}
-              >
-                {interests.map((interest) => (
-                  <li
-                    key={interest}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.6rem',
-                      fontFamily: 'var(--font-sans)',
-                      fontSize: '0.9rem',
-                      color: 'var(--text-secondary)',
-                    }}
-                  >
-                    <span
-                      aria-hidden="true"
-                      style={{
-                        width: '6px',
-                        height: '6px',
-                        borderRadius: '50%',
-                        background: 'linear-gradient(135deg, #6366f1, #a78bfa)',
-                        flexShrink: 0,
-                      }}
-                    />
-                    {interest}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Quick facts card */}
+            <HolographicIdCard />
             <QuickFactsCard />
-          </motion.div>
-        </motion.div>
+          </div>
 
-        {/* Stat cards row */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
-          variants={staggerContainer}
-          style={{
-            display: 'grid',
-            gridTemplateColumns:
-              'repeat(auto-fit, minmax(min(100%, 180px), 1fr))',
-            gap: 'clamp(0.875rem, 2vw, 1.25rem)',
-          }}
-        >
-          {statCards.map((stat, i) => (
-            <StatsCard
-              key={stat.label}
-              value={stat.value}
-              suffix={stat.suffix}
-              label={stat.label}
-              description={stat.description}
-              icon={ICON_MAP[stat.iconKey] ?? <FiCode />}
-              delay={i * 0.08}
-              id={`stat-${stat.label.toLowerCase().replace(/\s+/g, '-')}`}
-            />
+          <div className="about-right">
+            <div
+              ref={rightReveal.ref}
+              className={`about-right about-reveal${rightReveal.visible ? ' is-visible' : ''}`}
+            >
+              {/* Role + Location Chip */}
+              <div className="about-role-block">
+                <h3 className="about-role-heading">{publicProfile.title}</h3>
+                <span className="about-location-chip">
+                  <AboutIcon iconKey="FiMapPin" size={14} />
+                  <span>{publicProfile.location}</span>
+                </span>
+              </div>
+
+              {/* Bio Paragraphs */}
+              <div className="about-bio">
+                {paragraphs.map((text, idx) => (
+                  <p
+                    key={idx}
+                    className={`about-bio-p${idx === 0 ? ' about-bio-p--lead' : ''}`}
+                  >
+                    {text}
+                  </p>
+                ))}
+              </div>
+
+              {/* Interests Glass Pill Chips */}
+              <div className="about-interests">
+                <h4 className="about-interests-heading">Particularly interested in</h4>
+                <ul className="about-interests-list">
+                  {interests.map((interest) => (
+                    <li key={interest} className="about-interest-chip">
+                      <span className="about-interest-dot" aria-hidden="true" />
+                      <span>{interest}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            {/* Degree Progress Card */}
+            <DegreeProgressCard />
+          </div>
+        </div>
+
+        {/* Full-Width 4-Column Stats Row */}
+        <div className="about-stats-grid">
+          {statCards.map((stat) => (
+            <AboutStatCard key={stat.label} stat={stat} />
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

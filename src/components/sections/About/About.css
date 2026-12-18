@@ -1,0 +1,789 @@
+/*
+ * About.css
+ * ─────────────────────────────────────────────────────────────
+ * Styles for the redesigned About Me section:
+ *   - Whole-heading gradient "About Me" (100deg, text -> accent)
+ *   - 5fr sticky left column (Holographic 3D ID card + Quick Facts)
+ *   - 7fr right column (Role + Location chip, Bio, Interests, Degree progress)
+ *   - Full-width 4-column Stats row with SVG Infinity mark
+ *   - Pointer-lit glass cards, IntersectionObserver reveals, reduced motion
+ */
+
+.about-section {
+  position: relative;
+  background-color: var(--about-bg);
+  color: var(--about-text);
+  font-family: var(--font-hero);
+  padding-block: clamp(4.5rem, 8vw, 7.5rem);
+  overflow-x: clip;
+  isolation: isolate;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+
+.about-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.about-grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--about-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--about-grid) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 28%,
+    #000 72%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 28%,
+    #000 72%,
+    transparent 100%
+  );
+}
+
+.about-ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(88px);
+  opacity: 0.56;
+}
+
+.about-ambient-orb--tl {
+  top: -8%;
+  left: -10%;
+  width: 44vw;
+  height: 44vw;
+  max-width: 560px;
+  max-height: 560px;
+  background: radial-gradient(circle, var(--about-glow) 0%, transparent 70%);
+}
+
+.about-ambient-orb--br {
+  bottom: -8%;
+  right: -8%;
+  width: 40vw;
+  height: 40vw;
+  max-width: 520px;
+  max-height: 520px;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--about-accent2) 16%, transparent) 0%,
+    transparent 70%
+  );
+}
+
+.about-container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 78rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4.5vw, 3.5rem);
+}
+
+/* ── Section Heading ───────────────────────────────────────── */
+.about-header {
+  text-align: center;
+  margin-bottom: 56px;
+}
+
+.about-heading {
+  font-family: var(--font-hero);
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.032em;
+  margin: 0;
+  background: linear-gradient(100deg, var(--about-text) 0%, var(--about-accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Reveal Animation (fade & rise 22px over 0.6s) ─────────── */
+.about-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Pointer-Lit Glass Card ────────────────────────────────── */
+.about-glass-card {
+  position: relative;
+  border-radius: 24px;
+  background: var(--about-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--about-line);
+  overflow: hidden;
+  transition:
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.about-glass-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    300px circle at var(--mx, 50%) var(--my, 50%),
+    var(--about-glow),
+    transparent 68%
+  );
+  transition: opacity 0.28s ease;
+  z-index: 0;
+}
+
+.about-glass-card:hover::before {
+  opacity: 1;
+}
+
+.about-glass-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Two-Column Grid (5fr sticky left / 7fr right, 56px gap) ─ */
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 56px;
+  align-items: start;
+}
+
+.about-left {
+  position: sticky;
+  top: 24px;
+  display: grid;
+  gap: 20px;
+}
+
+/* ── Holographic 3D ID Card ────────────────────────────────── */
+.about-id-stage {
+  perspective: 1000px;
+}
+
+.about-id-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 28px;
+  border: 1px solid var(--about-line);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--about-nodefill);
+  background-image:
+    linear-gradient(160deg, var(--about-glow) 0%, transparent 65%),
+    radial-gradient(circle, var(--about-line) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    22px 22px;
+  box-shadow: 0 24px 56px -18px var(--about-glow);
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease-out;
+  --hx: 50%;
+  --hy: 50%;
+}
+
+.about-id-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  z-index: 1;
+}
+
+.about-id-top-tag {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--about-muted);
+  white-space: nowrap;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--about-glass) 80%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.about-id-monogram-wrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  padding-inline: 20px;
+  user-select: none;
+}
+
+.about-id-monogram {
+  font-family: var(--font-hero);
+  font-size: clamp(7rem, 11vw, 11rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  background: linear-gradient(135deg, var(--about-accent) 0%, var(--about-accent2) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.about-id-caption {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--about-muted);
+  margin: 0;
+}
+
+.about-id-status {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--about-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--about-line);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--about-text);
+  white-space: nowrap;
+  max-width: calc(100% - 36px);
+}
+
+.about-id-status-icon {
+  color: var(--about-green);
+  flex-shrink: 0;
+}
+
+/* Corner Brackets (30px, 2px accent2) */
+.about-id-bracket {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.about-id-bracket--tl {
+  top: 14px;
+  left: 14px;
+  border-top: 2px solid var(--about-accent2);
+  border-left: 2px solid var(--about-accent2);
+  border-top-left-radius: 14px;
+}
+
+.about-id-bracket--br {
+  bottom: 14px;
+  right: 14px;
+  border-bottom: 2px solid var(--about-accent2);
+  border-right: 2px solid var(--about-accent2);
+  border-bottom-right-radius: 14px;
+}
+
+/* Holographic Sheen Overlay */
+.about-id-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgba(90, 240, 255, 0.16) 44%,
+    rgba(170, 110, 255, 0.2) 56%,
+    transparent 76%
+  );
+  background-size: 260% 260%;
+  background-position: var(--hx) var(--hy);
+  mix-blend-mode: screen;
+}
+
+/* Sweeping Scan Line (2px accent2, 4% -> 96%, 5s ease-in-out infinite) */
+.about-id-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 4%;
+  height: 2px;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--about-accent2) 50%,
+    transparent 100%
+  );
+  box-shadow: 0 0 14px var(--about-accent2);
+  animation: about-scan-sweep 5s ease-in-out infinite;
+}
+
+@keyframes about-scan-sweep {
+  0% {
+    top: 4%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.9;
+  }
+  100% {
+    top: 96%;
+    opacity: 0;
+  }
+}
+
+/* ── Quick Facts Card (under ID Card in Left Column) ───────── */
+.about-facts-card {
+  padding: 6px 24px;
+}
+
+.about-facts-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.about-fact-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--about-line);
+}
+
+.about-fact-row:last-child {
+  border-bottom: none;
+}
+
+.about-fact-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--about-nodefill);
+  border: 1px solid var(--about-line);
+  color: var(--about-accent);
+  flex-shrink: 0;
+}
+
+.about-fact-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.about-fact-label {
+  font-family: var(--font-hero);
+  font-size: 13.4px;
+  font-weight: 500;
+  color: var(--about-muted);
+  line-height: 1.3;
+}
+
+.about-fact-value {
+  font-family: var(--font-hero);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--about-text);
+  line-height: 1.35;
+}
+
+/* ── Right Column ──────────────────────────────────────────── */
+.about-right {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+}
+
+.about-role-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.about-role-heading {
+  font-family: var(--font-hero);
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.028em;
+  line-height: 1.15;
+  color: var(--about-text);
+  margin: 0;
+}
+
+.about-location-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--about-nodefill);
+  border: 1px solid var(--about-line);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--about-accent);
+  line-height: 1.25;
+}
+
+/* Bio Paragraphs */
+.about-bio {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15em;
+  max-width: 62ch;
+}
+
+.about-bio-p {
+  font-family: var(--font-hero);
+  font-size: 1.02rem;
+  line-height: 1.75;
+  color: var(--about-body);
+  margin: 0;
+  max-width: none;
+}
+
+.about-bio-p--lead {
+  font-size: 1.14rem;
+  color: var(--about-text);
+  font-weight: 500;
+}
+
+/* Interests Glass Pill Chips */
+.about-interests {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.about-interests-heading {
+  font-family: var(--font-hero);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--about-text);
+  margin: 0;
+}
+
+.about-interests-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.about-interest-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: var(--about-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--about-line);
+  font-family: var(--font-hero);
+  font-size: 15.4px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--about-text);
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.about-interest-chip:hover {
+  border-color: var(--about-accent);
+  transform: translateY(-2px);
+}
+
+.about-interest-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--about-accent), var(--about-accent2));
+  flex-shrink: 0;
+}
+
+/* ── Degree Progress Card ──────────────────────────────────── */
+.about-degree-card {
+  padding: 24px 26px;
+}
+
+.about-degree-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 20px;
+}
+
+.about-degree-title {
+  font-family: var(--font-hero);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--about-text);
+  margin: 0;
+}
+
+.about-degree-sub {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--about-muted);
+}
+
+.about-degree-track {
+  position: relative;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--about-line);
+  margin-bottom: 14px;
+}
+
+.about-degree-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--about-accent) 0%, var(--about-accent2) 100%);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--about-accent2) 65%, transparent);
+  transition: width 1.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.about-degree-marker {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--about-accent2);
+  border: 2px solid var(--about-nodefill);
+  box-shadow:
+    0 0 10px var(--about-accent2),
+    0 0 20px var(--about-glow);
+  transition: left 1.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.about-degree-years {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.about-degree-year {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--about-muted);
+}
+
+.about-degree-summary {
+  font-family: var(--font-hero);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--about-body);
+  margin: 0;
+  max-width: none;
+}
+
+/* ── Full-Width Stats Row (margin-top 72px) ────────────────── */
+.about-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 72px;
+}
+
+.about-stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 28px 24px;
+  gap: 10px;
+}
+
+.about-stat-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--about-nodefill);
+  border: 1px solid var(--about-line);
+  color: var(--about-accent);
+  margin-bottom: 4px;
+}
+
+.about-stat-value {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.about-stat-num {
+  font-family: var(--font-hero);
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, var(--about-accent) 0%, var(--about-accent2) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.about-stat-title {
+  font-family: var(--font-hero);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--about-text);
+  margin: 2px 0 0;
+}
+
+.about-stat-desc {
+  font-family: var(--font-hero);
+  font-size: 14.9px;
+  line-height: 1.5;
+  color: var(--about-body);
+  margin: 0;
+  max-width: none;
+}
+
+/* ── Responsive Breakpoints ────────────────────────────────── */
+@media (max-width: 900px) {
+  .about-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .about-left {
+    position: static;
+    max-width: 420px;
+    width: 100%;
+    margin-inline: auto;
+  }
+
+  .about-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 56px;
+  }
+}
+
+@media (max-width: 480px) {
+  .about-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .about-id-status {
+    font-size: 0.68rem;
+    padding: 7px 12px;
+  }
+
+  .about-degree-card {
+    padding: 20px;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .about-glass-card::before {
+    display: none;
+  }
+}
+
+/* ── Reduced Motion Support ────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .about-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .about-id-card,
+  .about-glass-card,
+  .about-glass-card::before,
+  .about-interest-chip,
+  .about-degree-fill,
+  .about-degree-marker {
+    transition: none !important;
+  }
+
+  .about-id-card {
+    transform: none !important;
+  }
+
+  .about-interest-chip:hover {
+    transform: none;
+  }
+
+  .about-id-scan {
+    animation: none;
+    display: none;
+  }
+}
