@@ -15,6 +15,7 @@
  */
 
 import type { SocialLink } from '@/types/common.types';
+import portraitImage from '@/assets/images/linkedin-pic.png';
 
 const envEmail = import.meta.env.VITE_CONTACT_EMAIL?.trim();
 const envPhone = import.meta.env.VITE_CONTACT_PHONE?.trim();
@@ -59,8 +60,8 @@ My long-term goal is becoming a senior technology specialist.`,
   resumeUrl: `${baseUrl}resume/${RESUME_FILE_NAME}`,
   resumeFileName: RESUME_FILE_NAME,
   availableForWork: true,
-  // Place public profile photo in /public/images/ and set path here when ready.
-  profileImage: 'src/assets/images/linkedin pic.png',
+  // Portrait photo imported from src/assets/images/linkedin-pic.png
+  profileImage: portraitImage,
 };
 
 export const publicSocialLinks: SocialLink[] = [
