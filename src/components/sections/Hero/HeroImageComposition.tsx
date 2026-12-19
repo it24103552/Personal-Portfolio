@@ -1,27 +1,53 @@
 /**
  * HeroImageComposition.tsx
  * ─────────────────────────────────────────────────────────────
- * Three depth-separated futuristic glass panels inside a 3D stage:
- *   1. Portrait Photo   (translateZ: 70px)  — gradient "M" monogram
- *   2. Coding Workspace (translateZ: 0px)   — mini terminal readout
- *   3. Project Showcase (translateZ: 130px) — accent-gradient skeleton bars
+ * Three depth-separated floating glass panels inside a 3D stage:
+ *   1. Portrait         (mid-front, left)     — portrait photo, soft violet glow,
+ *                                               "Available for work" pill, caption overlay
+ *   2. Coding Workspace (back, top-right)     — workspace image with thin violet glass frame
+ *   3. Project Showcase (front, bottom-right) — auto-rotating project cards with route link
  *
- * Uses plain DOM custom-property updates (zero React re-renders per mousemove)
- * for smooth 3D cursor tilt (-14deg ± 13deg Y, 6deg ± 9deg X) and per-panel
- * radial pointer sheen. Tilt and sheen are disabled on touch & reduced motion.
+ * Uses plain DOM CSS custom-property updates (zero React re-renders per mousemove)
+ * for smooth cursor-parallax tilt (max ~8deg) and per-panel radial pointer sheen.
+ * Tilt, sheen, floating motion, and auto-rotation respect touch & prefers-reduced-motion.
  */
 
-import { useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { Link } from 'react-router-dom';
+import portraitPhoto from '@/assets/images/linkedin-pic.png';
+
+export interface HeroShowcaseProject {
+  readonly title: string;
+  readonly image: string;
+  readonly link: string;
+  readonly alt: string;
+}
+
+/**
+ * Add more projects here to automatically cycle through them every 5 seconds.
+ * With a single entry, the card renders that project statically without rotating.
+ */
+const SHOWCASE_PROJECTS: readonly HeroShowcaseProject[] = [
+  {
+    title: 'Rich Apparel Web',
+    image: '/images/projects/rich-apparal-web/rich-apparel-homepage.png',
+    link: '/projects/apparel-web',
+    alt: 'Rich Apparel Web e-commerce homepage preview',
+  },
+];
+
+const WORKSPACE_IMAGE = '/images/Hero/coding-workspace.png';
+const ROTATE_INTERVAL_MS = 5000;
 
 interface HeroImageCompositionProps {
   reducedMotion?: boolean;
   isTouch?: boolean;
 }
 
-const REST_ROTATE_Y = -14;
-const REST_ROTATE_X = 6;
-const RANGE_Y = 13;
-const RANGE_X = 9;
+const REST_ROTATE_Y = -6;
+const REST_ROTATE_X = 3;
+const MAX_TILT_Y = 8;
+const MAX_TILT_X = 6;
 
 export function HeroImageComposition({
   reducedMotion = false,
@@ -33,7 +59,21 @@ export function HeroImageComposition({
   const workspaceRef = useRef<HTMLElement | null>(null);
   const projectRef = useRef<HTMLElement | null>(null);
 
+  const [activeProjectIdx, setActiveProjectIdx] = useState(0);
+  const [isProjectPaused, setIsProjectPaused] = useState(false);
+
   const interactive = !reducedMotion && !isTouch;
+  const projectCount = SHOWCASE_PROJECTS.length;
+
+  useEffect(() => {
+    if (projectCount <= 1 || reducedMotion || isProjectPaused) return;
+    const timer = window.setInterval(() => {
+      setActiveProjectIdx((prev) => (prev + 1) % projectCount);
+    }, ROTATE_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, [projectCount, reducedMotion, isProjectPaused]);
+
+  const currentProject = SHOWCASE_PROJECTS[activeProjectIdx] ?? SHOWCASE_PROJECTS[0];
 
   const updatePanelSheen = (panel: HTMLElement | null, clientX: number, clientY: number) => {
     if (!panel) return;
@@ -63,8 +103,8 @@ export function HeroImageComposition({
     const clampedX = Math.max(-1, Math.min(1, nx));
     const clampedY = Math.max(-1, Math.min(1, ny));
 
-    const rotY = REST_ROTATE_Y + clampedX * RANGE_Y;
-    const rotX = REST_ROTATE_X - clampedY * RANGE_X;
+    const rotY = REST_ROTATE_Y + clampedX * MAX_TILT_Y;
+    const rotX = REST_ROTATE_X - clampedY * MAX_TILT_X;
 
     stack.style.setProperty('--tilt-y', `${rotY.toFixed(2)}deg`);
     stack.style.setProperty('--tilt-x', `${rotX.toFixed(2)}deg`);
@@ -93,94 +133,110 @@ export function HeroImageComposition({
       onPointerLeave={handlePointerLeave}
     >
       <div ref={stackRef} className="hero-panels-stack">
-        {/* ── Panel 2 (back layer, translateZ: 0px): Coding Workspace ── */}
-        <article
-          ref={workspaceRef}
-          className="hero-glass-panel hero-panel-workspace"
-          aria-label="Coding Workspace — Coming Soon"
-        >
-          <div className="hero-panel-content">
-            <div className="hero-panel-label">
-              <span>Coding Workspace</span>
-              <span className="hero-window-dots" aria-hidden="true">
-                <span className="hero-window-dot" style={{ background: '#fb7185' }} />
-                <span className="hero-window-dot" style={{ background: '#fbbf24' }} />
-                <span className="hero-window-dot" style={{ background: '#34d399' }} />
-              </span>
+        {/* Soft violet radial glow behind the portrait card */}
+        <div className="hero-portrait-glow" aria-hidden="true" />
+
+        {/* ── Card 2 (back layer, top-right): Coding Workspace ── */}
+        <div className="hero-panel-slot hero-panel-workspace-slot">
+          <article
+            ref={workspaceRef}
+            className="hero-glass-panel hero-panel-workspace hero-float-workspace"
+            aria-label="Coding Workspace"
+          >
+            <img
+              src={WORKSPACE_IMAGE}
+              alt="Coding workspace setup with illuminated code editor"
+              width={1920}
+              height={1200}
+              className="hero-card-img hero-workspace-img"
+              decoding="async"
+            />
+          </article>
+        </div>
+
+        {/* ── Card 1 (mid layer, large left): Portrait ── */}
+        <div className="hero-panel-slot hero-panel-portrait-slot">
+          <article
+            ref={portraitRef}
+            className="hero-glass-panel hero-panel-portrait hero-float-portrait"
+            aria-label="Kanishka Madushan — Full Stack Developer in Sri Lanka"
+          >
+            <img
+              src={portraitPhoto}
+              alt="Portrait of Kanishka Madushan, Full Stack Developer"
+              width={1086}
+              height={1448}
+              className="hero-card-img hero-portrait-img"
+              decoding="async"
+              fetchPriority="high"
+            />
+
+            <div className="hero-available-pill">
+              <span className="hero-available-dot" aria-hidden="true" />
+              <span>Available for work</span>
             </div>
 
-            <div className="hero-terminal-body" aria-hidden="true">
-              <div className="hero-term-line hero-term-cmd">
-                <span className="hero-term-prompt">$</span>
-                npm run dev
-              </div>
-              <div className="hero-term-line hero-term-out">ready on localhost:3000</div>
-              <div className="hero-term-line hero-term-cmd">
-                <span className="hero-term-prompt">$</span>
-                agent build --ship
-              </div>
-              <div className="hero-term-line hero-term-ok">✓ app deployed</div>
+            <div className="hero-portrait-overlay">
+              <p className="hero-portrait-caption">Full Stack Developer · Sri Lanka</p>
             </div>
+          </article>
+        </div>
 
-            <div className="hero-panel-label">
-              <span>Coming Soon</span>
-            </div>
+        {/* ── Card 3 (front layer, bottom-right): Project Showcase ── */}
+        {currentProject ? (
+          <div className="hero-panel-slot hero-panel-project-slot">
+            <article
+              ref={projectRef}
+              className="hero-glass-panel hero-panel-project hero-float-project"
+              aria-label={`Featured Project: ${currentProject.title}`}
+              onMouseEnter={() => setIsProjectPaused(true)}
+              onMouseLeave={() => setIsProjectPaused(false)}
+              onFocus={() => setIsProjectPaused(true)}
+              onBlur={() => setIsProjectPaused(false)}
+            >
+              <div
+                key={`${currentProject.link}-${activeProjectIdx}`}
+                className="hero-project-slide"
+              >
+                <img
+                  src={currentProject.image}
+                  alt={currentProject.alt}
+                  width={1024}
+                  height={1536}
+                  className="hero-card-img hero-project-img"
+                  decoding="async"
+                />
+
+                {projectCount > 1 && (
+                  <div className="hero-project-dots" aria-hidden="true">
+                    {SHOWCASE_PROJECTS.map((proj, idx) => (
+                      <span
+                        key={proj.link}
+                        className={`hero-project-dot${
+                          idx === activeProjectIdx ? ' hero-project-dot--active' : ''
+                        }`}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                <div className="hero-project-overlay">
+                  <span className="hero-project-title">{currentProject.title}</span>
+                  <Link
+                    to={currentProject.link}
+                    className="hero-project-link"
+                    aria-label={`View ${currentProject.title} project details`}
+                  >
+                    <span>View Project</span>
+                    <span className="hero-project-arrow" aria-hidden="true">
+                      →
+                    </span>
+                  </Link>
+                </div>
+              </div>
+            </article>
           </div>
-        </article>
-
-        {/* ── Panel 1 (mid layer, translateZ: 70px): Portrait Photo ── */}
-        <article
-          ref={portraitRef}
-          className="hero-glass-panel hero-panel-portrait"
-          aria-label="Portrait Photo — Coming Soon"
-        >
-          <div className="hero-panel-content">
-            <div className="hero-panel-label">
-              <span className="hero-portrait-meta">
-                <span className="hero-status-dot" aria-hidden="true" />
-                <span>Portrait</span>
-              </span>
-            </div>
-
-            <div className="hero-portrait-stage" aria-hidden="true">
-              <div className="hero-portrait-ring">
-                <span className="hero-portrait-monogram">M</span>
-              </div>
-            </div>
-
-            <div className="hero-panel-label">
-              <span>Portrait Photo — Coming Soon</span>
-            </div>
-          </div>
-        </article>
-
-        {/* ── Panel 3 (front layer, translateZ: 130px): Project Showcase ── */}
-        <article
-          ref={projectRef}
-          className="hero-glass-panel hero-panel-project"
-          aria-label="Project Showcase — Coming Soon"
-        >
-          <div className="hero-panel-content">
-            <div className="hero-panel-label">
-              <span>Project Showcase</span>
-            </div>
-
-            <div className="hero-showcase-body" aria-hidden="true">
-              <div className="hero-skeleton-bar hero-skeleton-bar--lg" />
-              <div className="hero-skeleton-bar hero-skeleton-bar--md" />
-              <div className="hero-skeleton-bar hero-skeleton-bar--sm" />
-              <div className="hero-showcase-chips">
-                <span className="hero-showcase-chip" />
-                <span className="hero-showcase-chip" />
-                <span className="hero-showcase-chip" />
-              </div>
-            </div>
-
-            <div className="hero-panel-label">
-              <span>Coming Soon</span>
-            </div>
-          </div>
-        </article>
+        ) : null}
       </div>
     </div>
   );
