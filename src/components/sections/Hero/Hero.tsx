@@ -240,14 +240,6 @@ export function Hero() {
       ?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
   };
 
-  const handleResumeAction = () => {
-    if (publicProfile.resumeUrl) {
-      window.open(publicProfile.resumeUrl, '_blank', 'noopener,noreferrer');
-      return;
-    }
-    scrollToSection(SECTION_IDS.contact);
-  };
-
   return (
     <section
       ref={heroRef}
@@ -341,20 +333,30 @@ export function Hero() {
               </button>
             </div>
 
-            <button
-              type="button"
-              id="hero-cta-resume"
-              className="hero-resume-btn"
-              onClick={handleResumeAction}
-              title={
-                publicProfile.resumeUrl
-                  ? 'Download Resume (PDF)'
-                  : 'Go to Resume section in Contact'
-              }
-            >
-              <FiDownload size={16} className="hero-resume-icon" aria-hidden="true" />
-              <span>Download Resume</span>
-            </button>
+            {publicProfile.resumeUrl ? (
+              <a
+                id="hero-cta-resume"
+                href={publicProfile.resumeUrl}
+                download={publicProfile.resumeFileName}
+                className="hero-resume-btn"
+                aria-label="Download Resume (PDF)"
+                title="Download Resume (PDF)"
+              >
+                <FiDownload size={16} className="hero-resume-icon" aria-hidden="true" />
+                <span>Download Resume</span>
+              </a>
+            ) : (
+              <button
+                type="button"
+                id="hero-cta-resume"
+                className="hero-resume-btn"
+                onClick={() => scrollToSection(SECTION_IDS.contact)}
+                title="Go to Resume section in Contact"
+              >
+                <FiDownload size={16} className="hero-resume-icon" aria-hidden="true" />
+                <span>Download Resume</span>
+              </button>
+            )}
           </div>
 
           {/* Social links */}

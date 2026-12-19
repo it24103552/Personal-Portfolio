@@ -13,8 +13,15 @@ import { ClockIcon, DownloadIcon, FileTextIcon, LockIcon } from './ContactIcons'
 
 export function ResumeCard() {
   const cardRef = useRef<HTMLDivElement>(null);
-  const { title, description, buttonText, disabled, badgeText, resumeFileUrl } =
-    resumeCardData;
+  const {
+    title,
+    description,
+    buttonText,
+    disabled,
+    badgeText,
+    resumeFileUrl,
+    resumeFileName,
+  } = resumeCardData;
 
   const isAvailable = !disabled && Boolean(resumeFileUrl);
 
@@ -52,7 +59,12 @@ export function ResumeCard() {
       </div>
 
       {isAvailable && resumeFileUrl ? (
-        <a href={resumeFileUrl} download className="contact-btn-primary">
+        <a
+          href={resumeFileUrl}
+          download={resumeFileName}
+          aria-label="Download Resume (PDF)"
+          className="contact-btn-primary"
+        >
           <DownloadIcon size={17} />
           <span>{buttonText}</span>
         </a>

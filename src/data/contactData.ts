@@ -38,6 +38,7 @@ export interface ResumeCardData {
    * The ResumeCard component will automatically hide "Coming Soon" and render an active download button.
    */
   resumeFileUrl: string | null;
+  resumeFileName: string;
 }
 
 export const contactSectionHeader = {
@@ -138,9 +139,12 @@ export const contactSocialButtons: SocialButtonItem[] = [
  */
 export const resumeCardData: ResumeCardData = {
   title: 'Resume',
-  description: 'My professional resume will be available soon.',
+  description: publicProfile.resumeUrl
+    ? 'Download my latest resume in PDF format.'
+    : 'My professional resume will be available soon.',
   buttonText: 'Download Resume',
   disabled: !publicProfile.resumeUrl,
   badgeText: 'Coming Soon',
   resumeFileUrl: publicProfile.resumeUrl,
+  resumeFileName: publicProfile.resumeFileName,
 };

@@ -15,10 +15,15 @@
  */
 
 import type { SocialLink } from '@/types/common.types';
-import { resume } from 'react-dom/server';
 
 const envEmail = import.meta.env.VITE_CONTACT_EMAIL?.trim();
 const envPhone = import.meta.env.VITE_CONTACT_PHONE?.trim();
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+export const RESUME_FILE_NAME = 'Kanishka_Madushan_Resume.pdf';
 
 export interface PublicProfile {
   readonly name: string;
@@ -31,6 +36,7 @@ export interface PublicProfile {
   readonly email: string;
   readonly phone: string | null;
   readonly resumeUrl: string | null;
+  readonly resumeFileName: string;
   readonly availableForWork: boolean;
   readonly profileImage: string | null;
 }
@@ -49,8 +55,9 @@ My long-term goal is becoming a senior technology specialist.`,
   email: envEmail && envEmail.length > 0 ? envEmail : 'kanishka225625@gmail.com',
   // Intentionally null in the public repository to protect private phone numbers.
   phone: envPhone && envPhone.length > 0 ? envPhone : null,
-  // Place resume PDF in /public/resume/ and set path here when ready.
-  resumeUrl: 'src/assets/resume/Kanishka_Madushan_Resume.pdf',
+  // Public resume PDF served from /public/resume/Kanishka_Madushan_Resume.pdf
+  resumeUrl: `${baseUrl}resume/${RESUME_FILE_NAME}`,
+  resumeFileName: RESUME_FILE_NAME,
   availableForWork: true,
   // Place public profile photo in /public/images/ and set path here when ready.
   profileImage: 'src/assets/images/linkedin pic.png',

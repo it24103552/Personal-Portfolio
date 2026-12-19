@@ -323,6 +323,7 @@
   font-family: var(--font-hero);
   font-size: 0.9rem;
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
   transition:
     transform 180ms ease,
