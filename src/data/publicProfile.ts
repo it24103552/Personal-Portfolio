@@ -15,6 +15,7 @@
  */
 
 import type { SocialLink } from '@/types/common.types';
+import { resume } from 'react-dom/server';
 
 const envEmail = import.meta.env.VITE_CONTACT_EMAIL?.trim();
 const envPhone = import.meta.env.VITE_CONTACT_PHONE?.trim();
@@ -35,9 +36,9 @@ export interface PublicProfile {
 }
 
 export const publicProfile: PublicProfile = {
-  name: 'Madushan A.H.K.',
-  firstName: 'Madushan',
-  lastName: 'A.H.K.',
+  name: 'Kanishka Madushan',
+  firstName: 'Kanishka',
+  lastName: 'Madushan',
   title: 'Full Stack Developer',
   tagline: 'Building web and mobile applications driven by curiosity and a passion for technology.',
   bio: `I chose Information Technology because of my curiosity and passion for technology. \
@@ -45,20 +46,20 @@ I enjoy building web applications and mobile applications, and I am interested i
 Web Development, Mobile Development, Project Management, and AI-driven Software Development. \
 My long-term goal is becoming a senior technology specialist.`,
   location: 'Sri Lanka',
-  email: envEmail && envEmail.length > 0 ? envEmail : 'kanishka22@gmail.com',
+  email: envEmail && envEmail.length > 0 ? envEmail : 'kanishka225625@gmail.com',
   // Intentionally null in the public repository to protect private phone numbers.
   phone: envPhone && envPhone.length > 0 ? envPhone : null,
   // Place resume PDF in /public/resume/ and set path here when ready.
-  resumeUrl: null,
+  resumeUrl: 'src/assets/resume/Kanishka_Madushan_Resume.pdf',
   availableForWork: true,
   // Place public profile photo in /public/images/ and set path here when ready.
-  profileImage: '/images/about me/linkedin pic.png',
+  profileImage: 'src/assets/images/linkedin pic.png',
 };
 
 export const publicSocialLinks: SocialLink[] = [
   // Add approved public profile URLs when ready:
-  // { platform: 'github', url: 'https://github.com/YOUR_USERNAME', label: 'GitHub' },
-  // { platform: 'linkedin', url: 'https://linkedin.com/in/YOUR_USERNAME', label: 'LinkedIn' },
+  { platform: 'github', url: 'https://github.com/it24103552', label: 'GitHub' },
+  { platform: 'linkedin', url: 'https://linkedin.com/in/kanishkaM1', label: 'LinkedIn' },
   // { platform: 'facebook', url: 'https://facebook.com/YOUR_PROFILE', label: 'Facebook' },
   {
     platform: 'email',
