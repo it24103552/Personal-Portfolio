@@ -238,7 +238,7 @@ My specific contribution was the Orders & Payments module, responsible for the e
       live:   null, // TODO: Add live demo URL
       demo:   null, // TODO: Add demo video URL
     },
-    thumbnail: null, // TODO: Add /public/images/projects/apparel.jpg
+    thumbnail: '/images/projects/rich-apparal-web/rich-apparel-homepage.png',
     image:     null,
     gradientColors: ['#0c1a2e', '#0c4a6e'],
     layers: [
