@@ -19,11 +19,11 @@ import type {
 
 /* ── Filter bar options ────────────────────────────────────── */
 export const filterOptions: FilterOption[] = [
-  { key: 'all',         label: 'All'              },
-  { key: 'fullstack',   label: 'Full Stack'       },
-  { key: 'mobile',      label: 'Mobile'           },
-  { key: 'ml',          label: 'Machine Learning' },
-  { key: 'in-progress', label: 'In Progress'      },
+  { key: 'all', label: 'All' },
+  { key: 'fullstack', label: 'Full Stack' },
+  { key: 'mobile', label: 'Mobile' },
+  { key: 'ml', label: 'Machine Learning' },
+  { key: 'in-progress', label: 'In Progress' },
 ];
 
 /* ── Project entries ────────────────────────────────────────── */
@@ -70,11 +70,11 @@ My primary contribution was the Guide Scheduling System, which handles availabil
     ],
     links: {
       github: null, // TODO: Add GitHub repository URL
-      live:   null, // TODO: Add live demo URL
-      demo:   null, // TODO: Add demo video URL
+      live: null, // TODO: Add live demo URL
+      demo: null, // TODO: Add demo video URL
     },
     thumbnail: null, // TODO: Add /public/images/projects/safari.jpg
-    image:     null,
+    image: null,
     gradientColors: ['#1e1b4b', '#4c1d95'],
     layers: [
       ['Interface', ['JSP', 'Bootstrap', 'JavaScript', 'AJAX']],
@@ -105,8 +105,8 @@ My primary contribution was the Guide Scheduling System, which handles availabil
       'Relational Schema Design',
       'Agile Sprint Delivery',
     ],
-    images:    [],   // TODO: Add screenshot paths
-    featured:  true,
+    images: [],   // TODO: Add screenshot paths
+    featured: true,
 
     myContribution: `As the Guide Scheduling Module Lead, I designed and built the entire scheduling subsystem from the ground up. This included the guide availability calendar, the assignment algorithm that resolves scheduling conflicts, and the admin dashboard views for managing guide rosters. I was solely responsible for the database schema for guides, schedules, and trip assignments, as well as the corresponding Spring Data JPA repositories and service layer logic.`,
 
@@ -117,10 +117,10 @@ My primary contribution was the Guide Scheduling System, which handles availabil
     },
 
     techStack: {
-      backend:  ['Spring Boot', 'Spring MVC', 'Spring Data JPA', 'Hibernate', 'AJAX'],
+      backend: ['Spring Boot', 'Spring MVC', 'Spring Data JPA', 'Hibernate', 'AJAX'],
       frontend: ['JSP (JavaServer Pages)', 'Bootstrap 5', 'JavaScript', 'CSS3'],
       database: ['MySQL'],
-      tools:    ['Git', 'GitHub', 'IntelliJ IDEA', 'Maven', 'Postman'],
+      tools: ['Git', 'GitHub', 'IntelliJ IDEA', 'Maven', 'Postman'],
     },
 
     challenges: [
@@ -235,11 +235,11 @@ My specific contribution was the Orders & Payments module, responsible for the e
     ],
     links: {
       github: null, // TODO: Add GitHub repository URL
-      live:   null, // TODO: Add live demo URL
-      demo:   null, // TODO: Add demo video URL
+      live: null, // TODO: Add live demo URL
+      demo: null, // TODO: Add demo video URL
     },
     thumbnail: '/images/projects/rich-apparal-web/rich-apparel-homepage.png',
-    image:     null,
+    image: null,
     gradientColors: ['#0c1a2e', '#0c4a6e'],
     layers: [
       ['Interface', ['JSP', 'Bootstrap', 'JavaScript']],
@@ -270,8 +270,8 @@ My specific contribution was the Orders & Payments module, responsible for the e
       'SQL Analytics',
       'Cross-module Integration',
     ],
-    images:    [],   // TODO: Add screenshot paths
-    featured:  true,
+    images: [],   // TODO: Add screenshot paths
+    featured: true,
 
     myContribution: `I owned the Orders & Payments module end-to-end. This covered the shopping cart to checkout pipeline, order creation in the database, payment status tracking, and the invoice PDF generation feature. I also designed the database schema for the orders, order_items, and payments tables, and wrote the SQL queries for the admin's order management dashboard.`,
 
@@ -282,10 +282,10 @@ My specific contribution was the Orders & Payments module, responsible for the e
     },
 
     techStack: {
-      backend:  ['Java Servlet API', 'JSP (JavaServer Pages)', 'Apache Tomcat'],
+      backend: ['Java Servlet API', 'JSP (JavaServer Pages)', 'Apache Tomcat'],
       frontend: ['Bootstrap 5', 'JavaScript', 'CSS3', 'HTML5'],
       database: ['MySQL', 'JDBC'],
-      tools:    ['Git', 'GitHub', 'Eclipse IDE', 'Apache Maven', 'DBeaver'],
+      tools: ['Git', 'GitHub', 'Eclipse IDE', 'Apache Maven', 'DBeaver'],
     },
 
     challenges: [
@@ -397,11 +397,11 @@ The mobile app communicates with a shared REST API backend, demonstrating a clea
     ],
     links: {
       github: null, // TODO: Add GitHub repository URL
-      live:   null, // TODO: Add App Store / Play Store link
-      demo:   null, // TODO: Add demo video URL
+      live: null, // TODO: Add App Store / Play Store link
+      demo: null, // TODO: Add demo video URL
     },
     thumbnail: null, // TODO: Add /public/images/projects/mobile.jpg
-    image:     null,
+    image: null,
     gradientColors: ['#1a0533', '#4a1942'],
     layers: [
       ['Interface', ['React Native']],
@@ -432,8 +432,8 @@ The mobile app communicates with a shared REST API backend, demonstrating a clea
       'Local Persistence',
       'State Synchronization',
     ],
-    images:    [],   // TODO: Add screenshot paths
-    featured:  true,
+    images: [],   // TODO: Add screenshot paths
+    featured: true,
 
     myContribution: `I was responsible for the complete React Native implementation — from project scaffolding through to all screens, navigation, API integration, and local storage. This included designing the component hierarchy, setting up React Navigation for tab and stack navigation, integrating with the web application's REST API, and implementing AsyncStorage for cart persistence between sessions.`,
 
@@ -444,9 +444,9 @@ The mobile app communicates with a shared REST API backend, demonstrating a clea
     },
 
     techStack: {
-      mobile:   ['React Native', 'React Navigation', 'JavaScript (ES6+)'],
+      mobile: ['React Native', 'React Navigation', 'JavaScript (ES6+)'],
       libraries: ['AsyncStorage', 'Axios', 'React Native Vector Icons', 'React Native Image Picker'],
-      tools:    ['Expo CLI', 'Android Studio', 'Git', 'Postman', 'VS Code'],
+      tools: ['Expo CLI', 'Android Studio', 'Git', 'Postman', 'VS Code'],
     },
 
     challenges: [
@@ -564,11 +564,11 @@ This project was developed as part of an academic module exploring the intersect
     ],
     links: {
       github: null, // TODO: Add GitHub repository URL
-      live:   null,
-      demo:   null, // TODO: Add project report/presentation link
+      live: null,
+      demo: null, // TODO: Add project report/presentation link
     },
     thumbnail: null, // TODO: Add /public/images/projects/toxic-comments.jpg
-    image:     null,
+    image: null,
     gradientColors: ['#052e16', '#064e3b'],
     layers: [
       ['Features', ['NLTK', 'TF-IDF', 'Pandas']],
@@ -599,8 +599,8 @@ This project was developed as part of an academic module exploring the intersect
       'Class Imbalance Handling',
       'Data Visualisation',
     ],
-    images:    [],   // TODO: Add screenshot paths
-    featured:  true,
+    images: [],   // TODO: Add screenshot paths
+    featured: true,
 
     myContribution: `I was responsible for the complete machine learning pipeline implementation — from data preprocessing through model training, evaluation, and results visualisation. This included writing the text cleaning and feature extraction code, implementing all six classifiers, designing the evaluation framework, and producing the comparative results analysis including confusion matrices and ROC curves.`,
 
@@ -611,9 +611,9 @@ This project was developed as part of an academic module exploring the intersect
     },
 
     techStack: {
-      ml:       ['scikit-learn', 'XGBoost', 'NLTK', 'TF-IDF Vectorizer', 'CountVectorizer'],
+      ml: ['scikit-learn', 'XGBoost', 'NLTK', 'TF-IDF Vectorizer', 'CountVectorizer'],
       libraries: ['Pandas', 'NumPy', 'Matplotlib', 'Seaborn', 'Imbalanced-learn'],
-      tools:    ['Jupyter Notebook', 'Python 3.11', 'Git', 'GitHub', 'VS Code'],
+      tools: ['Jupyter Notebook', 'Python 3.11', 'Git', 'GitHub', 'VS Code'],
     },
 
     challenges: [
@@ -728,11 +728,11 @@ Current development focus: completing the quotation generation module and integr
     ],
     links: {
       github: null, // TODO: Add GitHub repository URL
-      live:   null,
-      demo:   null, // TODO: Add demo video URL
+      live: null,
+      demo: null, // TODO: Add demo video URL
     },
     thumbnail: null, // TODO: Add /public/images/projects/work-manager.jpg
-    image:     null,
+    image: null,
     gradientColors: ['#1c0a00', '#450a0a'],
     layers: [
       ['Interface', ['Flutter']],
@@ -763,8 +763,8 @@ Current development focus: completing the quotation generation module and integr
       'Mobile PDF Generation',
       'Offline-first Architecture',
     ],
-    images:    [],   // TODO: Add screenshot paths
-    featured:  true,
+    images: [],   // TODO: Add screenshot paths
+    featured: true,
 
     myContribution: `I am the sole developer on this project — responsible for every aspect of the application from architecture decisions through implementation and testing. This includes the Flutter widget tree design, Riverpod state management setup, Supabase schema design with row-level security policies, the PDF generation feature, and the offline-first sync strategy.`,
 
@@ -775,11 +775,11 @@ Current development focus: completing the quotation generation module and integr
     },
 
     techStack: {
-      mobile:   ['Flutter', 'Dart', 'Riverpod', 'Go Router'],
-      backend:  ['Supabase (Auth, PostgreSQL, Realtime, Storage)'],
+      mobile: ['Flutter', 'Dart', 'Riverpod', 'Go Router'],
+      backend: ['Supabase (Auth, PostgreSQL, Realtime, Storage)'],
       database: ['PostgreSQL', 'Supabase Row-Level Security'],
       libraries: ['pdf (dart)', 'printing', 'flutter_riverpod', 'cached_network_image', 'intl'],
-      tools:    ['Android Studio', 'Flutter DevTools', 'Supabase Dashboard', 'Git', 'Figma'],
+      tools: ['Android Studio', 'Flutter DevTools', 'Supabase Dashboard', 'Git', 'Figma'],
     },
 
     challenges: [
