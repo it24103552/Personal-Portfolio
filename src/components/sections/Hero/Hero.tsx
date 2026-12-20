@@ -6,14 +6,14 @@
  * (no external animation libraries).
  *
  * Features:
- *   - Letter-by-letter character-decoding entrance for "Madushan" & "A.H.K."
+ *   - Letter-by-letter character-decoding entrance for "Kanishka" & "Madushan"
  *   - Terminal-style role typewriter with blinking cyan caret
- *   - Depth-separated 3D tilting glass panel stack with pointer sheen
- *   - Faint 56px grid, 500px cursor glow, edge vignette & live canvas flow field
+ *   - 3D floating glass terminal with rotating gradient border & breakout chips
+ *   - Faint 56px grid, eased cursor spotlight, edge vignette & slow-drifting particles
  *   - High-contrast dark & light theme tokens, touch & reduced-motion support
  */
 
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   FiGithub,
   FiLinkedin,
@@ -26,8 +26,8 @@ import {
 import { publicProfile, publicSocialLinks } from '@/data/publicProfile';
 import { useTheme } from '@/hooks/useTheme';
 import { SECTION_IDS } from '@/constants';
-import { FlowFieldCanvas } from './FlowFieldCanvas';
-import { HeroImageComposition } from './HeroImageComposition';
+import { HeroParticlesCanvas } from './HeroParticlesCanvas';
+import { HeroTerminal3D } from './HeroTerminal3D';
 import './Hero.css';
 
 /* ── Constants ─────────────────────────────────────────────── */
@@ -213,26 +213,129 @@ export function Hero() {
   const { theme } = useTheme();
   const reducedMotion = usePrefersReducedMotion();
   const isTouch = useIsTouchDevice();
+  const [isHeroInView, setIsHeroInView] = useState(true);
 
   const decodedFirstName = useDecodeText(publicProfile.firstName, 0, 1000, reducedMotion);
   const decodedLastName = useDecodeText(publicProfile.lastName, 450, 1000, reducedMotion);
   const roleText = useRoleTypewriter(ROLES, reducedMotion);
 
-  const handleHeroPointerMove = (e: ReactPointerEvent<HTMLElement>) => {
-    if (reducedMotion || isTouch || e.pointerType === 'touch') return;
+  // Pause hero animations when scrolled off-screen
+  useEffect(() => {
     const el = heroRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty('--cursor-x', `${(e.clientX - rect.left).toFixed(1)}px`);
-    el.style.setProperty('--cursor-y', `${(e.clientY - rect.top).toFixed(1)}px`);
-    el.style.setProperty('--cursor-opacity', '1');
-  };
+    if (!el || typeof IntersectionObserver === 'undefined') return;
 
-  const handleHeroPointerLeave = () => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setIsHeroInView(entry.isIntersecting);
+        }
+      },
+      { threshold: 0.02 },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Eased cursor spotlight (rAF-lerped, zero layout thrashing, disabled on touch/reduced-motion)
+  useEffect(() => {
     const el = heroRef.current;
     if (!el) return;
-    el.style.setProperty('--cursor-opacity', '0');
-  };
+
+    if (reducedMotion || isTouch || !isHeroInView) {
+      el.style.setProperty('--cursor-opacity', '0');
+      return;
+    }
+
+    let rafId = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let initialized = false;
+    let cachedRect: DOMRect | null = null;
+
+    const tick = () => {
+      currentX += (targetX - currentX) * 0.11;
+      currentY += (targetY - currentY) * 0.11;
+      el.style.setProperty('--cursor-x', `${currentX.toFixed(1)}px`);
+      el.style.setProperty('--cursor-y', `${currentY.toFixed(1)}px`);
+
+      if (Math.abs(targetX - currentX) < 0.35 && Math.abs(targetY - currentY) < 0.35) {
+        currentX = targetX;
+        currentY = targetY;
+        el.style.setProperty('--cursor-x', `${currentX.toFixed(1)}px`);
+        el.style.setProperty('--cursor-y', `${currentY.toFixed(1)}px`);
+        rafId = 0;
+        return;
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const ensureLoop = () => {
+      if (rafId === 0) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const handlePointerEnter = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      cachedRect = el.getBoundingClientRect();
+      const x = e.clientX - cachedRect.left;
+      const y = e.clientY - cachedRect.top;
+      if (!initialized) {
+        currentX = x;
+        currentY = y;
+        initialized = true;
+      }
+      targetX = x;
+      targetY = y;
+      el.style.setProperty('--cursor-opacity', '1');
+      ensureLoop();
+    };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      if (!cachedRect) {
+        cachedRect = el.getBoundingClientRect();
+      }
+      targetX = e.clientX - cachedRect.left;
+      targetY = e.clientY - cachedRect.top;
+      if (!initialized) {
+        currentX = targetX;
+        currentY = targetY;
+        initialized = true;
+      }
+      el.style.setProperty('--cursor-opacity', '1');
+      ensureLoop();
+    };
+
+    const handlePointerLeave = () => {
+      cachedRect = null;
+      el.style.setProperty('--cursor-opacity', '0');
+    };
+
+    const invalidateRect = () => {
+      cachedRect = null;
+    };
+
+    el.addEventListener('pointerenter', handlePointerEnter, { passive: true });
+    el.addEventListener('pointermove', handlePointerMove, { passive: true });
+    el.addEventListener('pointerleave', handlePointerLeave, { passive: true });
+    window.addEventListener('resize', invalidateRect, { passive: true });
+    window.addEventListener('scroll', invalidateRect, { passive: true });
+
+    return () => {
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      el.removeEventListener('pointerenter', handlePointerEnter);
+      el.removeEventListener('pointermove', handlePointerMove);
+      el.removeEventListener('pointerleave', handlePointerLeave);
+      window.removeEventListener('resize', invalidateRect);
+      window.removeEventListener('scroll', invalidateRect);
+    };
+  }, [reducedMotion, isTouch, isHeroInView]);
 
   const scrollToSection = (sectionId: string) => {
     document
@@ -244,22 +347,20 @@ export function Hero() {
     <section
       ref={heroRef}
       id={SECTION_IDS.hero}
-      className="hero-section"
-      onPointerMove={handleHeroPointerMove}
-      onPointerLeave={handleHeroPointerLeave}
+      className={`hero-section${!isHeroInView ? ' hero-paused' : ''}`}
     >
       {/* Faint 56px grid */}
       <div className="hero-grid" aria-hidden="true" />
 
-      {/* Soft 500px cursor glow */}
+      {/* Soft eased cursor spotlight */}
       <div className="hero-cursor-glow" aria-hidden="true" />
 
-      {/* Live interactive particle flow field */}
-      <FlowFieldCanvas
+      {/* Slow-drifting background particle dots (40-60 max) */}
+      <HeroParticlesCanvas
         theme={theme}
         heroRef={heroRef}
+        isVisible={isHeroInView}
         reducedMotion={reducedMotion}
-        isTouch={isTouch}
       />
 
       {/* Edge vignette blending into page background */}
@@ -309,7 +410,7 @@ export function Hero() {
             ))}
           </div>
 
-          {/* Primary / Secondary CTAs + Download Resume action */}
+          {/* Primary / Secondary CTAs + Download Resume action (uniform height & shape) */}
           <div className="hero-cta-group">
             <div className="hero-cta-row">
               <button
@@ -331,32 +432,32 @@ export function Hero() {
                 <span>Contact Me</span>
                 <FiMail size={17} aria-hidden="true" />
               </button>
-            </div>
 
-            {publicProfile.resumeUrl ? (
-              <a
-                id="hero-cta-resume"
-                href={publicProfile.resumeUrl}
-                download={publicProfile.resumeFileName}
-                className="hero-resume-btn"
-                aria-label="Download Resume (PDF)"
-                title="Download Resume (PDF)"
-              >
-                <FiDownload size={16} className="hero-resume-icon" aria-hidden="true" />
-                <span>Download Resume</span>
-              </a>
-            ) : (
-              <button
-                type="button"
-                id="hero-cta-resume"
-                className="hero-resume-btn"
-                onClick={() => scrollToSection(SECTION_IDS.contact)}
-                title="Go to Resume section in Contact"
-              >
-                <FiDownload size={16} className="hero-resume-icon" aria-hidden="true" />
-                <span>Download Resume</span>
-              </button>
-            )}
+              {publicProfile.resumeUrl ? (
+                <a
+                  id="hero-cta-resume"
+                  href={publicProfile.resumeUrl}
+                  download={publicProfile.resumeFileName}
+                  className="hero-btn hero-btn-secondary hero-btn-resume"
+                  aria-label="Download Resume (PDF)"
+                  title="Download Resume (PDF)"
+                >
+                  <FiDownload size={16} aria-hidden="true" />
+                  <span>Download Resume</span>
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  id="hero-cta-resume"
+                  className="hero-btn hero-btn-secondary hero-btn-resume"
+                  onClick={() => scrollToSection(SECTION_IDS.contact)}
+                  title="Go to Resume section in Contact"
+                >
+                  <FiDownload size={16} aria-hidden="true" />
+                  <span>Download Resume</span>
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Social links */}
@@ -394,9 +495,13 @@ export function Hero() {
           </div>
         </div>
 
-        {/* ── RIGHT COLUMN: 3D Depth-Separated Glass Panels ──── */}
+        {/* ── RIGHT COLUMN: 3D Floating Glass Terminal ───────── */}
         <div className="hero-right">
-          <HeroImageComposition reducedMotion={reducedMotion} isTouch={isTouch} />
+          <HeroTerminal3D
+            reducedMotion={reducedMotion}
+            isTouch={isTouch}
+            isInView={isHeroInView}
+          />
         </div>
       </div>
 
@@ -411,11 +516,6 @@ export function Hero() {
         <span className="hero-scroll-label">scroll</span>
         <FiArrowDown size={17} className="hero-scroll-arrow" aria-hidden="true" />
       </button>
-
-      {/* Bottom-right subtle flow-field interaction hint */}
-      <span className="hero-flow-hint" aria-hidden="true">
-        Move to steer the flow. Click or tap to send a pulse.
-      </span>
     </section>
   );
 }
