@@ -26,7 +26,7 @@ import {
 import { publicProfile, publicSocialLinks } from '@/data/publicProfile';
 import { useTheme } from '@/hooks/useTheme';
 import { SECTION_IDS } from '@/constants';
-import { HeroParticlesCanvas } from './HeroParticlesCanvas';
+import { FlowFieldCanvas } from './FlowFieldCanvas';
 import { HeroTerminal3D } from './HeroTerminal3D';
 import './Hero.css';
 
@@ -349,19 +349,19 @@ export function Hero() {
       id={SECTION_IDS.hero}
       className={`hero-section${!isHeroInView ? ' hero-paused' : ''}`}
     >
+      {/* Restored live interactive particle flow field (lowest background layer) */}
+      <FlowFieldCanvas
+        theme={theme}
+        heroRef={heroRef}
+        reducedMotion={reducedMotion}
+        isTouch={isTouch}
+      />
+
       {/* Faint 56px grid */}
       <div className="hero-grid" aria-hidden="true" />
 
       {/* Soft eased cursor spotlight */}
       <div className="hero-cursor-glow" aria-hidden="true" />
-
-      {/* Slow-drifting background particle dots (40-60 max) */}
-      <HeroParticlesCanvas
-        theme={theme}
-        heroRef={heroRef}
-        isVisible={isHeroInView}
-        reducedMotion={reducedMotion}
-      />
 
       {/* Edge vignette blending into page background */}
       <div className="hero-vignette" aria-hidden="true" />
