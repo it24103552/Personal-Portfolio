@@ -13,11 +13,11 @@ export interface QuickFact {
 }
 
 export const quickFacts: QuickFact[] = [
-  { label: 'Name',               value: 'Madushan A.H.K.',        iconKey: 'FiUser'       },
-  { label: 'University',         value: 'SLIIT',                  iconKey: 'FiBook'       },
-  { label: 'Degree',             value: 'BSc (Hons) in IT',       iconKey: 'FiAward'      },
-  { label: 'Graduating',         value: '2028 (Expected)',         iconKey: 'FiCalendar'   },
-  { label: 'Location',           value: 'Sri Lanka',              iconKey: 'FiMapPin'     },
+  { label: 'Name', value: 'Madushan A.H.K.', iconKey: 'FiUser' },
+  { label: 'University', value: 'SLIIT', iconKey: 'FiBook' },
+  { label: 'Degree', value: 'BSc (Hons) in IT', iconKey: 'FiAward' },
+  { label: 'Graduating', value: '2028 (Expected)', iconKey: 'FiCalendar' },
+  { label: 'Location', value: 'Sri Lanka', iconKey: 'FiMapPin' },
 ];
 
 /* ── Interests list ────────────────────────────────────────── */
@@ -67,7 +67,7 @@ export const statCards: StatCard[] = [
     description: 'Languages, frameworks, and tools',
   },
   {
-    value: 2,
+    value: 3,
     suffix: '',
     label: 'Certificates',
     iconKey: 'FiAward',
