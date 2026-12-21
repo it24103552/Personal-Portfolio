@@ -95,6 +95,7 @@ const SPY_IDS = [
 /* ── Main Navbar ────────────────────────────────────────────── */
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [logoHovered, setLogoHovered] = useState(false);
   const scrolled = useScrolled();
   const location = useLocation();
   const navigate = useNavigate();
@@ -167,10 +168,11 @@ export function Navbar() {
           }}
         >
           {/* ── Logo ─────────────────────────────────────── */}
-          <motion.button
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
+          <button
+            type="button"
             onClick={handleLogoClick}
+            onMouseEnter={() => setLogoHovered(true)}
+            onMouseLeave={() => setLogoHovered(false)}
             aria-label="Scroll to top"
             id="navbar-logo"
             style={{
@@ -178,19 +180,24 @@ export function Navbar() {
               border: 'none',
               padding: '4px 0',
               cursor: 'pointer',
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'baseline',
-              gap: '2px',
+              lineHeight: 1,
+              whiteSpace: 'nowrap',
+              fontFamily: 'var(--font-hero)',
+              fontSize: 'clamp(1.125rem, 1.4vw, 1.25rem)',
+              filter: logoHovered ? 'brightness(1.15)' : 'brightness(1)',
+              transition: 'filter 200ms ease',
             }}
           >
             {/* First name */}
             <span
               style={{
-                fontFamily: 'var(--font-hero)',
-                fontSize: '1.125rem',
                 fontWeight: 800,
-                letterSpacing: '-0.025em',
-                background: 'linear-gradient(135deg, var(--hero-accent), var(--hero-accent2))',
+                letterSpacing: '-0.03em',
+                background: isDark
+                  ? 'linear-gradient(90deg, #38bdf8 0%, #818cf8 55%, #a78bfa 100%)'
+                  : 'linear-gradient(90deg, #0284c7 0%, #4f46e5 55%, #7c3aed 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
                 backgroundClip: 'text',
@@ -201,16 +208,16 @@ export function Navbar() {
             {/* Last name initial */}
             <span
               style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.75rem',
-                fontWeight: 600,
-                color: 'var(--text-muted)',
-                letterSpacing: '0.02em',
+                fontSize: '0.96em',
+                fontWeight: 700,
+                letterSpacing: '-0.01em',
+                marginLeft: '0.5px',
+                color: isDark ? '#b79cff' : '#6d28d9',
               }}
             >
               .{publicProfile.lastName.charAt(0)}
             </span>
-          </motion.button>
+          </button>
 
           {/* ── Desktop nav ──────────────────────────────── */}
           {!isMobile && (
