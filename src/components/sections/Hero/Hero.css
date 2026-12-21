@@ -42,7 +42,7 @@
   height: 640px;
   border-radius: 50%;
   pointer-events: none;
-  z-index: 1;
+  z-index: 0;
   background: radial-gradient(
     circle,
     rgba(139, 92, 255, 0.14) 0%,
@@ -65,29 +65,15 @@
   );
 }
 
-/* ── Restored live canvas flow field (lowest background layer) ─ */
-.hero-flow-canvas {
+/* ── Slow-drifting background particle dots canvas ─────────── */
+.hero-particles-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 0;
+  z-index: 1;
   pointer-events: none;
   display: block;
-  mask-image: linear-gradient(
-    90deg,
-    rgba(0, 0, 0, 0.3) 0%,
-    rgba(0, 0, 0, 0.34) 38%,
-    rgba(0, 0, 0, 1) 68%,
-    rgba(0, 0, 0, 1) 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    rgba(0, 0, 0, 0.3) 0%,
-    rgba(0, 0, 0, 0.34) 38%,
-    rgba(0, 0, 0, 1) 68%,
-    rgba(0, 0, 0, 1) 100%
-  );
 }
 
 /* Pause decorative Hero CSS animations when scrolled off-screen */
@@ -851,23 +837,6 @@
     gap: 2.5rem;
     padding-top: 2.25rem;
     padding-bottom: 4rem;
-  }
-
-  .hero-flow-canvas {
-    mask-image: linear-gradient(
-      180deg,
-      rgba(0, 0, 0, 0.3) 0%,
-      rgba(0, 0, 0, 0.45) 45%,
-      rgba(0, 0, 0, 1) 75%,
-      rgba(0, 0, 0, 1) 100%
-    );
-    -webkit-mask-image: linear-gradient(
-      180deg,
-      rgba(0, 0, 0, 0.3) 0%,
-      rgba(0, 0, 0, 0.45) 45%,
-      rgba(0, 0, 0, 1) 75%,
-      rgba(0, 0, 0, 1) 100%
-    );
   }
 
   .hero-scroll-btn {

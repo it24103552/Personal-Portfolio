@@ -258,36 +258,11 @@ export function FlowFieldCanvas({
       paintStaticFrame(reducedMotion ? 40 : 18);
     };
 
-    let lastFrameTime = 0;
-    let slowFrameStreak = 0;
-    const MIN_ADAPTIVE_PARTICLES = 80;
-
-    const loop = (now: number) => {
+    const loop = () => {
       if (!isVisible || document.hidden) {
         rafId = 0;
-        lastFrameTime = 0;
-        slowFrameStreak = 0;
         return;
       }
-
-      // Adaptive 60fps guard: reduce particle count automatically if sustained frames drop
-      if (lastFrameTime > 0) {
-        const dt = now - lastFrameTime;
-        if (dt > 28 && dt < 200) {
-          slowFrameStreak += 1;
-          if (slowFrameStreak >= 20 && particles.length > MIN_ADAPTIVE_PARTICLES) {
-            const nextCount = Math.max(
-              MIN_ADAPTIVE_PARTICLES,
-              Math.floor(particles.length * 0.75),
-            );
-            particles.length = nextCount;
-            slowFrameStreak = 0;
-          }
-        } else {
-          slowFrameStreak = 0;
-        }
-      }
-      lastFrameTime = now;
 
       if (needsThemeRefreshRef.current) {
         needsThemeRefreshRef.current = false;
@@ -302,8 +277,6 @@ export function FlowFieldCanvas({
 
     const startLoop = () => {
       if (reducedMotion || rafId !== 0 || !isVisible || document.hidden) return;
-      lastFrameTime = 0;
-      slowFrameStreak = 0;
       rafId = window.requestAnimationFrame(loop);
     };
 
@@ -312,8 +285,6 @@ export function FlowFieldCanvas({
         window.cancelAnimationFrame(rafId);
         rafId = 0;
       }
-      lastFrameTime = 0;
-      slowFrameStreak = 0;
     };
 
     // Pointer move: swirl particles around cursor (non-touch)
