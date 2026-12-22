@@ -106,8 +106,8 @@ export function Projects() {
           </h2>
           <p className="proj-subtitle">
             A collection of academic and personal projects that demonstrate my
-            experience in full-stack development, mobile applications, software
-            engineering, and machine learning.
+            experience in full-stack development, mobile applications, database
+            design, software engineering, and academic machine learning.
           </p>
         </header>
 

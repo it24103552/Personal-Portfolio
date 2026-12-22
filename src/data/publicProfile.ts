@@ -46,12 +46,12 @@ export const publicProfile: PublicProfile = {
   name: 'Kanishka Madushan',
   firstName: 'Kanishka',
   lastName: 'Madushan',
-  title: 'Full Stack Developer',
-  tagline: 'Building web and mobile applications driven by curiosity and a passion for technology.',
-  bio: `I chose Information Technology because of my curiosity and passion for technology. \
-I enjoy building web applications and mobile applications, and I am interested in \
-Web Development, Mobile Development, Project Management, and AI-driven Software Development. \
-My long-term goal is becoming a senior technology specialist.`,
+  title: 'Software Developer',
+  tagline: 'Building full-stack web, mobile, and database-driven software applications.',
+  bio: `IT undergraduate at SLIIT passionate about building reliable full-stack web applications, \
+cross-platform mobile apps, and well-structured database systems. Focused on Software Engineering, \
+Full Stack Development, Mobile Application Development, and Database Management, with a goal of \
+growing into a well-rounded Software Engineer.`,
   location: 'Sri Lanka',
   email: envEmail && envEmail.length > 0 ? envEmail : 'kanishka225625@gmail.com',
   // Intentionally null in the public repository to protect private phone numbers.

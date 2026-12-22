@@ -377,7 +377,7 @@ The mobile app communicates with a shared REST API backend, demonstrating a clea
     technologies: [
       'React Native', 'JavaScript', 'REST API', 'AsyncStorage',
     ],
-    role: 'Full Mobile Application Developer',
+    role: 'Mobile Application Developer',
     teamSize: 2,
     duration: '6 weeks',
     features: [
@@ -541,7 +541,7 @@ This project was developed as part of an academic module exploring the intersect
       'Python', 'scikit-learn', 'NLTK', 'Pandas', 'NumPy',
       'Matplotlib', 'Seaborn', 'TF-IDF', 'Jupyter Notebook',
     ],
-    role: 'Machine Learning Engineer',
+    role: 'Software Developer — NLP & Model Evaluation',
     teamSize: 4,
     duration: '6 weeks',
     features: [
@@ -707,7 +707,7 @@ Current development focus: completing the quotation generation module and integr
     technologies: [
       'Flutter', 'Dart', 'Supabase', 'Riverpod', 'PostgreSQL',
     ],
-    role: 'Lead Mobile Developer',
+    role: 'Mobile Application Developer (Solo Project)',
     teamSize: 1,
     duration: 'Ongoing',
     features: [

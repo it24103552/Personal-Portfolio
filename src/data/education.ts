@@ -19,7 +19,7 @@ export const education: EducationEntry[] = [
     location: 'Sri Lanka',
     highlights: [
       'Expected graduation: 2028',
-      'Interested in Web Development, Mobile Development, Project Management, and AI-driven Software Development',
+      'Focused on Software Engineering, Full Stack Development, Mobile Application Development, and Database Management',
     ],
     institutionUrl: 'https://www.sliit.lk',
   },

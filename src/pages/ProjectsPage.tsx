@@ -6,7 +6,7 @@ export default function ProjectsPage() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     const prevTitle = document.title;
-    document.title = 'Projects — Madushan A.H.K.';
+    document.title = 'Projects — Kanishka Madushan | Software Developer';
     return () => {
       document.title = prevTitle;
     };

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/web-manifest-combined.json",
-  "name": "Madushan A.H.K. — Portfolio",
-  "short_name": "Madushan",
-  "description": "Full Stack Developer portfolio — React, TypeScript, Spring Boot, Flutter.",
+  "name": "Kanishka Madushan — Portfolio",
+  "short_name": "Kanishka",
+  "description": "Software Developer portfolio — Full Stack Web, Mobile Applications, and Database Management.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f0f1a",

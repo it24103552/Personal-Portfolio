@@ -152,12 +152,12 @@ export const journeyEntries: JourneyEntry[] = [
     status: 'Current Undergraduate',
     inProgress: true,
     description:
-      'Dedicated undergraduate software developer combining strong theoretical computer science foundations with hands-on full-stack engineering and mobile application development.',
+      'Dedicated undergraduate software developer combining strong computer science foundations with hands-on full-stack web, mobile application, and database development.',
     meta: ['Expected Graduation: 2028', 'Sri Lanka'],
     highlights: [
       'Focus on Object-Oriented Software Engineering & Clean Architecture',
       'Active practical project development across Full-Stack Web & Mobile stacks',
-      'Continuous exploration of Machine Learning and AI-assisted development tools',
+      'Hands-on relational & NoSQL database design alongside academic Machine Learning coursework',
     ],
   },
 
@@ -269,7 +269,7 @@ export const journeyEntries: JourneyEntry[] = [
     title: 'AI-assisted Software Development',
     organisation: 'Productivity & Tooling',
     description:
-      'Integrating LLMs, agentic workflows, and AI assistants to accelerate engineering speed.',
+      'Using modern AI-assisted coding tools and assistants responsibly to support debugging, testing, and software development workflows.',
   },
   {
     id: 'goal-learn-clean-arch',
@@ -333,16 +333,16 @@ export const journeyEntries: JourneyEntry[] = [
       'Launch real-world applications with robust authentication, billing, automated deployment, and monitoring.',
   },
   {
-    id: 'next-goal-ai-deepen',
+    id: 'next-goal-database-admin',
     type: 'roadmap',
     typeLabel: 'Planned',
-    icon: 'cpu',
+    icon: 'database',
     year: 'Next',
-    title: 'Deepen AI-driven Software Development Skills',
-    organisation: 'AI Engineering',
+    title: 'Strengthen Database Management & Administration Skills',
+    organisation: 'Database Administration',
     planned: true,
     description:
-      'Master prompt engineering, model integration, and custom AI tools for modern engineering workflows.',
+      'Deepen practical skills in PostgreSQL, MySQL, and MongoDB schema optimization, indexing, backup strategies, and query performance tuning.',
   },
   {
     id: 'next-goal-graduate',

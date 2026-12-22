@@ -44,7 +44,7 @@ export interface ResumeCardData {
 export const contactSectionHeader = {
   title: 'Let’s Build Something Together',
   subtitle:
-    "Whether you're looking for a passionate software engineering intern, a project collaborator, or simply want to connect, I'd be happy to hear from you.",
+    "Whether you're looking for a motivated software developer intern, a project collaborator, or simply want to connect, I'd be happy to hear from you.",
 } as const;
 
 export const contactSubjectPresets = [

@@ -22,24 +22,26 @@ export const quickFacts: QuickFact[] = [
 
 /* ── Interests list ────────────────────────────────────────── */
 export const interests: string[] = [
+  'Software Engineering',
   'Full Stack Development',
   'Mobile Application Development',
-  'Project Management',
-  'AI-driven Software Development',
+  'Database Administration',
 ];
 
 /* ── Bio paragraphs ────────────────────────────────────────── */
 export const bio = {
-  intro: `I chose Information Technology driven by a deep curiosity and a genuine passion for technology.
-  Over time, that curiosity evolved into a focus on building meaningful software — from responsive web applications
-  to cross-platform mobile experiences.`,
+  intro: `I chose Information Technology driven by curiosity and a genuine passion for building practical software.
+  Over time, that curiosity evolved into hands-on development across full-stack web applications, cross-platform
+  mobile apps, and relational and NoSQL database systems.`,
 
-  body: `I thrive at the intersection of design and engineering, crafting solutions that are not only functional but
-  intuitive to use. I particularly enjoy tackling real-world problems with clean, maintainable code, and I'm always
-  exploring how emerging technologies — especially AI — can be integrated into modern development workflows.`,
+  body: `I enjoy designing clean, maintainable application architectures — from responsive React interfaces and
+  Flutter mobile experiences to Node.js, Express.js, and Spring Boot REST APIs backed by MySQL, MongoDB,
+  PostgreSQL, and Supabase. I also explore modern AI-assisted development tools where they genuinely improve
+  code quality and productivity.`,
 
-  closing: `My long-term goal is to grow into a senior technology specialist, continuously learning and adapting
-  as the industry evolves.`,
+  closing: `I am aiming to contribute as a Software Developer, Software Engineer, Full Stack Developer, or Mobile
+  Application Developer, while continuing to strengthen my skills in database management and administration
+  toward future Database Administrator responsibilities.`,
 };
 
 /* ── Animated stat cards ───────────────────────────────────── */
