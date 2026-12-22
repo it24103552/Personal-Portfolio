@@ -159,11 +159,11 @@ export function HeroImageComposition({
           <article
             ref={portraitRef}
             className="hero-glass-panel hero-panel-portrait hero-float-portrait"
-            aria-label="Kanishka Madushan — Full Stack Developer in Sri Lanka"
+            aria-label="Kanishka Madushan — Software Developer in Sri Lanka"
           >
             <img
               src={portraitPhoto}
-              alt="Portrait of Kanishka Madushan, Full Stack Developer"
+              alt="Portrait of Kanishka Madushan, Software Developer"
               width={1086}
               height={1448}
               className="hero-card-img hero-portrait-img"
@@ -177,7 +177,7 @@ export function HeroImageComposition({
             </div>
 
             <div className="hero-portrait-overlay">
-              <p className="hero-portrait-caption">Full Stack Developer · Sri Lanka</p>
+              <p className="hero-portrait-caption">Software Developer · Sri Lanka</p>
             </div>
           </article>
         </div>

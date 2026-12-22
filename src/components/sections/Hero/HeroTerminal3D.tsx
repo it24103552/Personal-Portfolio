@@ -63,7 +63,7 @@ const HERO_TERMINAL_CONFIG: HeroTerminalConfig = {
   whoami: {
     command: 'whoami',
     name: 'Kanishka Madushan',
-    role: 'Full Stack Developer | Agentic Engineer',
+    role: 'Software Developer | Full Stack Developer',
   },
   stack: {
     command: 'stack --list',
@@ -84,8 +84,8 @@ const HERO_TERMINAL_CONFIG: HeroTerminalConfig = {
     command: 'currently-working-on',
     items: [
       'Enhancing Rich Apparel (E-Commerce)',
-      'Building AI-driven agentic features',
-      'Exploring system design & scalability',
+      'Building Flutter & Supabase mobile apps',
+      'Exploring database design & backend APIs',
     ],
   },
   buildPill: 'build passing ✓',

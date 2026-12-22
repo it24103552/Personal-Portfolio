@@ -32,17 +32,18 @@ import './Hero.css';
 
 /* ── Constants ─────────────────────────────────────────────── */
 const ROLES = [
-  'Agentic Engineering',
-  'Full Stack Development',
-  'Mobile Apps',
-  'Project Management',
+  'Software Developer',
+  'Full Stack Developer',
+  'Software Engineer',
+  'Mobile Application Developer',
+  'Database Enthusiast',
 ] as const;
 
 const INTEREST_TAGS = [
+  'Software Engineering',
   'Full Stack Development',
-  'Mobile Dev',
-  'Agentic Engineering',
-  'Project Management',
+  'Mobile App Development',
+  'Database Management',
 ] as const;
 
 const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
