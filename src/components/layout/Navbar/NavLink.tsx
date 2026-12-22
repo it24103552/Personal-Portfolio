@@ -48,7 +48,7 @@ export function NavLink({ label, href, isActive = false, id, onClick, style, cla
         display: 'inline-flex',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: '10px',
+        gap: '3px',
         padding: '6px 10px',
         fontFamily: 'var(--font-sans)',
         fontSize: '1.0rem',
