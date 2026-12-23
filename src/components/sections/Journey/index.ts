@@ -1,13 +1,8 @@
 /**
  * src/components/sections/Journey/index.ts
- * Barrel exports for the Journey section and its reusable subcomponents.
+ * Barrel exports for the active Journey section components.
  */
 
 export { JourneySection } from './JourneySection';
 export { Timeline } from './Timeline';
 export { TimelineCard } from './TimelineCard';
-export { EducationCard } from './EducationCard';
-export { CertificateCard } from './CertificateCard';
-export { AchievementCard } from './AchievementCard';
-export { GoalCard } from './GoalCard';
-export { SectionHeader } from './SectionHeader';

@@ -40,7 +40,6 @@ export default defineConfig({
           if (!id.includes('node_modules')) return;
           if (id.includes('framer-motion')) return 'motion-vendor';
           if (id.includes('react-router')) return 'router-vendor';
-          if (id.includes('lucide-react')) return 'lucide-vendor';
           if (id.includes('react-icons')) return 'icons-vendor';
           if (
             id.includes('node_modules/react/') ||
