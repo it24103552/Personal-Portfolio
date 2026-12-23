@@ -55,7 +55,7 @@ export interface StatCard {
 
 export const statCards: StatCard[] = [
   {
-    value: 5,
+    value: 6,
     suffix: '+',
     label: 'Projects Completed',
     iconKey: 'FiCode',

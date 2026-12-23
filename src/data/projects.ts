@@ -360,7 +360,7 @@ My specific contribution was the Orders & Payments module, responsible for the e
   },
 
   /* ──────────────────────────────────────────────────────────
-     6. Personal Portfolio Website
+     3. Personal Portfolio Website
   ────────────────────────────────────────────────────────── */
   {
     slug: 'personal-portfolio',
@@ -560,7 +560,7 @@ Every project is backed by a dedicated case-study route (/projects/:slug) featur
   },
 
   /* ──────────────────────────────────────────────────────────
-     3. Online Apparel Mobile Application
+     4. Online Apparel Mobile Application
   ────────────────────────────────────────────────────────── */
   {
     slug: 'apparel-mobile',
@@ -721,7 +721,7 @@ The mobile app communicates with a shared REST API backend, demonstrating a clea
   },
 
   /* ──────────────────────────────────────────────────────────
-     4. Toxic Comment Classification
+     5. Toxic Comment Classification
   ────────────────────────────────────────────────────────── */
   {
     slug: 'toxic-comment-classification',
@@ -888,7 +888,7 @@ This project was developed as part of an academic module exploring the intersect
   },
 
   /* ──────────────────────────────────────────────────────────
-     5. Construction Work Manager
+     6. Construction Work Manager
   ────────────────────────────────────────────────────────── */
   {
     slug: 'work-manager',
@@ -1051,7 +1051,226 @@ Current development focus: completing the quotation generation module and integr
     ],
 
     relatedSlugs: ['apparel-mobile', 'safari', 'apparel-web'],
-  }
+  },
+
+  /* ──────────────────────────────────────────────────────────
+     7. RideLink – Backend Microservices for a Ride-Sharing Platform
+  ────────────────────────────────────────────────────────── */
+  {
+    slug: 'ride-link',
+    title: 'RideLink – Backend Microservices for a Ride-Sharing Platform',
+    shortDescription:
+      'A four-service Spring Boot and MongoDB ride-sharing backend where I built the Ride Management Service for ride lifecycle, driver assignment, and fare integration.',
+    longDescription: `RideLink is a collaborative university software engineering project (IT3130) built by a team of four developers to model the backend operations of a ride-sharing platform using independently structured Spring Boot microservices.
+
+The system is decomposed into four services, each running on its own port with a separate MongoDB database and communicating exclusively over synchronous HTTP REST APIs secured with stateless HS256 JWT tokens:
+• Account Service (Port 8081, ridelink_account): user registration, login, token-revoked logout, profiles, and JWT/role issuance.
+• Driver & Vehicle Service (Port 8082, ridelink_driver_vehicle): driver profiles, vehicle management, and driver availability tracking.
+• Ride Management Service (Port 8083, ridelink_ride) — my individual service: ride creation and retrieval, 6-state lifecycle transitions, automatic first-available driver assignment, cancellation with driver-release compensation, and post-completion fare triggering.
+• Fare & Payment Service (Port 8084, ridelink_fare_payment): fare calculation, simulated payments with failure/retry handling and duplicate guards, and receipt generation.
+
+All services follow contract-first OpenAPI 3.0.3 specifications, expose Swagger UI, and are verified through unit tests, MockMvc security tests, a shared Postman collection, and a multi-service end-to-end runtime validation script.`,
+    categoryLabel: 'Academic Group Project',
+    category: 'other',
+    status: 'completed',
+    year: 2026,
+    technologies: [
+      'Java 21', 'Spring Boot', 'MongoDB', 'Microservices',
+      'Spring Security', 'JWT', 'REST APIs', 'OpenAPI / Swagger',
+      'Maven', 'JUnit 5', 'Postman',
+    ],
+    role: 'Backend Developer – Ride Management Service',
+    teamSize: 4,
+    duration: 'Academic Term',
+    features: [
+      'Four Independent Spring Boot 3.3.4 Microservices with Separate MongoDB Databases (Ports 8081–8084)',
+      'Account Service: Registration, Login, Token-Revoked Logout, Profiles & HS256 JWT Issuance',
+      'Driver & Vehicle Service: Driver Profiles, Vehicle Registration & Availability Tracking (AVAILABLE / ON_TRIP / OFFLINE)',
+      'Ride Management Service: Ride Creation, Paginated Role-Scoped Retrieval & 6-State Lifecycle Machine',
+      'Automated First-Available Driver Assignment & Availability Sync via Synchronous REST (RestTemplate + JDK HttpClient)',
+      'Role- & State-Guarded Ride Cancellation with Best-Effort Driver Release Compensation',
+      'Fare & Payment Service: Post-Completion Fare Calculation, Simulated Payments (Failure/Retry & Duplicate Guard) & Receipts',
+      'Stateless Spring Security 6 with User JWTs (PASSENGER / DRIVER / ADMIN) & Service-to-Service JWTs (ROLE_SERVICE)',
+      'OpenAPI 3.0.3 Contracts, Swagger UI, Shared Postman Collection & Unit/MockMvc Security Tests',
+    ],
+    learningPoints: [
+      'Decomposing a backend domain into four Spring Boot microservices with strict MongoDB database-per-service ownership',
+      'Designing and enforcing a 6-state ride lifecycle machine with role-based and principal-derived ownership checks',
+      'Coordinating synchronous REST inter-service calls, JDK HttpClient PATCH support, and best-effort compensating logic',
+      'Configuring stateless Spring Security 6 JWT authentication for both user roles and internal service tokens',
+      'Authoring JUnit 5/Mockito unit tests and full-filter-chain MockMvc security integration tests',
+      'Collaborating across a 4-developer Git/GitHub workflow using OpenAPI 3.0.3 contracts and Postman collections',
+    ],
+    links: {
+      github: 'https://github.com/sasha-maree/RideLink',
+      live: null, // TODO: Add live deployment URL if hosted
+      demo: null, // TODO: Add demo walkthrough video URL (optional)
+    },
+    thumbnail: null, // TODO: Add /images/projects/ride-link/thumbnail.png (place files in /public/images/projects/ride-link/)
+    image: null,
+    gradientColors: ['#06202b', '#134e4a'],
+    layers: [
+      ['API & Security', ['REST Controllers', 'JWT & RBAC', 'OpenAPI / Swagger']],
+      ['Microservices', ['Account (8081)', 'Driver & Vehicle (8082)', 'Ride Mgmt (8083)', 'Fare & Payment (8084)']],
+      ['Persistence', ['ridelink_account', 'ridelink_driver_vehicle', 'ridelink_ride', 'ridelink_fare_payment']],
+    ],
+    architecture: {
+      layers: [
+        ['API & Security', ['REST Controllers', 'JWT & RBAC', 'OpenAPI / Swagger']],
+        ['Microservices', ['Account (8081)', 'Driver & Vehicle (8082)', 'Ride Mgmt (8083)', 'Fare & Payment (8084)']],
+        ['Persistence', ['ridelink_account', 'ridelink_driver_vehicle', 'ridelink_ride', 'ridelink_fare_payment']],
+      ],
+      image: null, // TODO: Add /images/projects/ride-link/architecture-diagram.png
+    },
+    database: {
+      image: null, // TODO: Add /images/projects/ride-link/mongodb-structure.png
+      entities: [
+        'rides (Ride Service DB)',
+        'RideHistoryEntry (Embedded Audit Trail)',
+        'accounts & profiles (Account DB)',
+        'driver_profiles & vehicles (Driver DB)',
+        'fares, payments & receipts (Fare DB)',
+      ],
+    },
+    recruiterSummary: [
+      'Owned and implemented the Ride Management Service (Java 21, Spring Boot 3.3.4, MongoDB) inside a 4-developer microservices backend.',
+      'Engineered 6 REST endpoints enforcing a 6-state ride lifecycle, JWT principal-derived ownership, driver assignment/release compensation, and post-completion fare triggering.',
+      'Verified business rules and authorization with JUnit 5/Mockito unit tests and full Spring Security MockMvc integration tests covering 401/403/409/503 flows.',
+    ],
+    skillsDemonstrated: [
+      'Java 21 & Spring Boot 3',
+      'Microservices & REST APIs',
+      'Spring Security & JWT',
+      'MongoDB Data Ownership',
+      'State Machine & Testing',
+    ],
+    images: [], // TODO: Add screenshot paths under /public/images/projects/ride-link/
+    featured: true,
+
+    myContribution: `As one of four developers on the team, I owned and built the Ride Management Service (services/ride-service, port 8083) on branch IT24103552/ride-management-service, while my three teammates independently built the Account, Driver & Vehicle, and Fare & Payment services. My work included implementing all six /api/v1/rides REST endpoints (ride creation, paginated role-scoped listing, single-ride retrieval, driver status updates, cancellation, and status history), request/response DTOs with Bean Validation, and the MongoDB rides collection with embedded RideHistoryEntry audit logs. I engineered the 6-state lifecycle machine (REQUESTED → ASSIGNED → ACCEPTED → IN_PROGRESS → COMPLETED, plus role- and state-guarded CANCELLED), synchronous REST clients for Driver & Vehicle availability (with best-effort release compensation) and post-completion Fare calculation (signed with a RIDE_SERVICE JWT), stateless HS256 JWT + @PreAuthorize security with principal-derived ownership checks, Swagger/OpenAPI configuration, and unit plus MockMvc security integration tests (RideServiceTest, RideServiceHardenedTest, RideControllerTest, RideSecurityIntegrationTest). I also participated in OpenAPI contract alignment, cross-service debugging, and Git/GitHub pull request integration.`,
+
+    overview: {
+      problem: `Managing user accounts, driver availability, ride lifecycle state transitions, and fare settlement inside a single tightly coupled backend creates shared-database dependencies and blocks parallel development across multiple engineers.`,
+      audience: `Built as a backend-only microservices platform for a university software engineering module (IT3130), consumed via RESTful JSON APIs through Swagger UI, a shared Postman collection, and automated runtime verification scripts representing Passenger, Driver, and Admin actors.`,
+      rationale: `Developed collaboratively by four students so each developer could independently own one bounded context with its own MongoDB database while practicing contract-first OpenAPI 3.0.3 design, stateless JWT security, synchronous REST service-to-service communication, and multi-service integration testing.`,
+    },
+
+    techStack: {
+      backend: [
+        'Java 21',
+        'Spring Boot 3.3.4',
+        'Spring Web (REST APIs)',
+        'Spring Security 6',
+        'Spring Validation',
+        'Spring Actuator',
+        'RestTemplate (JDK HttpClient)',
+      ],
+      database: [
+        'MongoDB (Database-per-Service)',
+        'Spring Data MongoDB',
+      ],
+      libraries: [
+        'JJWT 0.12.3 (HS256 JWT)',
+        'Springdoc OpenAPI 2.3.0 (Swagger UI)',
+        'Jackson JSON',
+        'JUnit 5',
+        'Mockito',
+        'Spring MockMvc',
+      ],
+      tools: [
+        'Maven (Maven Wrapper)',
+        'OpenAPI 3.0.3 Contracts',
+        'Postman',
+        'Git',
+        'GitHub',
+        'GitHub Actions (CI Stub)',
+      ],
+    },
+
+    challenges: [
+      {
+        title: 'CreateRideRequest Assignment Failure & Exception Mapping (Open Audit Findings)',
+        description:
+          'During POST /api/v1/rides, RideService creates a REQUESTED ride, looks up an available driver, sets ASSIGNED, and calls Driver & Vehicle Service (ON_TRIP). Code auditing identified two unresolved state-machine issues: (1) both the Ride constructor and requestRide append a null → REQUESTED history entry, duplicating the initial log; and (2) if ON_TRIP or the post-assignment save fails after ASSIGNED is set in memory, the catch block logs REQUESTED → CANCELLED, leaves driverId/vehicleId populated on the cancelled ride, and returns HTTP 503. Separately, GlobalExceptionHandler lacks explicit handlers for malformed JSON/enum/UUID inputs, causing them to hit the catch-all 500 handler instead of returning 400.',
+        resolution:
+          'Status: Partially mitigated — best-effort compensation already reverts the driver to AVAILABLE when persistence fails after ON_TRIP, and the no-driver-available path correctly returns HTTP 503 per contract. The duplicate initial history entry, mid-assignment cleanup, CANNOT_CANCEL_RIDE error code, and 400 deserialization handlers remain documented in the ride lifecycle audit as targeted follow-up fixes.',
+      },
+      {
+        title: 'Synchronous HTTP PATCH Support & Ride Completion Persistence Order',
+        description:
+          'During multi-service end-to-end testing, Spring’s default RestTemplate (HttpURLConnection) failed with ProtocolException ("Invalid HTTP method: PATCH") when updating driver availability, and invoking FareClient.calculateFare() before committing the COMPLETED ride status caused Fare & Payment Service to observe an uncommitted IN_PROGRESS ride and reject fare calculation with HTTP 400.',
+        resolution:
+          'Status: Resolved — configured RestTemplate with JdkClientHttpRequestFactory in RestTemplateConfig to support HTTP PATCH, and refactored RideService.updateRideStatus to persist COMPLETED before calling FareClient.calculateFare() (verified with Mockito InOrder tests), paired with ROLE_SERVICE authorization on the Fare Service endpoint.',
+      },
+      {
+        title: 'Stateless JWT Authentication, Ownership & Cross-Service Authorization',
+        description:
+          'Securing six ride endpoints across PASSENGER, DRIVER, ADMIN, and internal FARE_PAYMENT_SERVICE callers without server sessions required preventing client-supplied passengerId spoofing, blocking cross-user ride/history access, and returning contract-compliant 401/403 JSON envelopes instead of 500 errors.',
+        resolution:
+          'Status: Resolved (with minor future hardening) — implemented JwtAuthenticationFilter supporting HS256 user tokens and dedicated FARE_PAYMENT_SERVICE tokens (ROLE_SERVICE), derived accountId strictly from the verified JWT principal in RideController, added explicit AccessDeniedException/AuthenticationException handlers, and verified all routes in RideSecurityIntegrationTest. (DriverVehicleClient still forwards the caller JWT rather than a dedicated RIDE_SERVICE token.)',
+      },
+    ],
+
+    learnings: [
+      {
+        title: 'Microservices Boundaries & Database-per-Service Ownership',
+        description:
+          'Designing Ride Management Service around its own ridelink_ride MongoDB database and storing only foreign UUID references (passengerId, driverId, vehicleId) made the discipline of avoiding cross-database coupling concrete.',
+        category: 'technical',
+      },
+      {
+        title: 'State Machine Design & Compensating Workflows',
+        description:
+          'Implementing the 6-state ride lifecycle, fixing completion persistence order before fare calls, and writing driver-release compensation showed how partial failures behave across synchronous REST boundaries without distributed transactions.',
+        category: 'technical',
+      },
+      {
+        title: 'Stateless Spring Security 6 & Contract-First Testing',
+        description:
+          'Building HS256 user and service-token filters, @PreAuthorize rules, and full-filter-chain MockMvc integration tests (RideSecurityIntegrationTest) taught me how to verify authentication, authorization, and error envelopes rigorously.',
+        category: 'technical',
+      },
+      {
+        title: 'Four-Developer Git Collaboration & Honest Auditing',
+        description:
+          'Working on an isolated service branch (IT24103552/ride-management-service) against shared OpenAPI 3.0.3 YAML contracts and recording unresolved audit defects honestly improved team integration and engineering discipline.',
+        category: 'collaboration',
+      },
+    ],
+
+    futureImprovements: [
+      {
+        title: 'Fix Ride Lifecycle & Deserialization Audit Defects',
+        description:
+          'Remove the duplicate initial REQUESTED history entry, clear driverId/vehicleId with accurate fromStatus on assignment failures, map malformed JSON/enum/UUID requests to HTTP 400, and return CANNOT_CANCEL_RIDE on 409 cancel rejections.',
+        priority: 'high',
+        icon: '🛠️',
+      },
+      {
+        title: 'Dedicated RIDE_SERVICE JWT & Optimistic Locking',
+        description:
+          'Authenticate DriverVehicleClient calls with a dedicated RIDE_SERVICE JWT (matching FareClient) and add MongoDB @Version optimistic locking to guard concurrent ACCEPT and cancel requests.',
+        priority: 'high',
+        icon: '🔐',
+      },
+      {
+        title: 'Activate GitHub Actions CI Pipeline',
+        description:
+          'Replace the placeholder stub in .github/workflows/ci.yml with automated Maven build and test workflows across all four Spring Boot services on push and pull requests.',
+        priority: 'medium',
+        icon: '⚙️',
+      },
+      {
+        title: 'Docker Compose & Event-Driven Messaging',
+        description:
+          'Add Docker Compose orchestration for one-command local startup of all four services and MongoDB, and evaluate asynchronous events for decoupled fare and driver notifications.',
+        priority: 'low',
+        icon: '🐳',
+      },
+    ],
+
+    relatedSlugs: ['safari', 'apparel-web', 'personal-portfolio'],
+  },
 ];
 
 /* ── Helpers ───────────────────────────────────────────────── */
