@@ -360,6 +360,206 @@ My specific contribution was the Orders & Payments module, responsible for the e
   },
 
   /* ──────────────────────────────────────────────────────────
+     6. Personal Portfolio Website
+  ────────────────────────────────────────────────────────── */
+  {
+    slug: 'personal-portfolio',
+    title: 'Personal Portfolio Website',
+    shortDescription:
+      'A modern and interactive personal portfolio website designed and developed to showcase my professional identity, technical expertise, projects, and software development journey.',
+    longDescription: `A self-developed personal web application designed and engineered to present my software engineering background, technical skills, academic journey, certifications, and project case studies in a single cohesive experience.
+
+Built with React 19, TypeScript, Tailwind CSS v4, Framer Motion, and Vite, the application separates all content into strongly typed data modules under src/data/ and pairs reusable UI components with custom HTML5 Canvas visuals and dual dark/light design tokens.
+
+Every project is backed by a dedicated case-study route (/projects/:slug) featuring dynamic SEO metadata, structured engineering breakdowns, interactive architecture diagrams, and responsive layouts tailored across desktop, tablet, and mobile viewports.`,
+    categoryLabel: 'Personal Project',
+    category: 'other',
+    status: 'completed',
+    year: 2026,
+    technologies: [
+      'React', 'TypeScript', 'Tailwind CSS', 'Vite',
+      'Framer Motion', 'React Router', 'HTML5 Canvas', 'CSS3',
+    ],
+    role: 'Frontend Developer & UI/UX Designer (Solo Project)',
+    teamSize: 1,
+    duration: 'Ongoing',
+    features: [
+      'Interactive Hero with Character-Decoding Name, Role Typewriter & 3D Glass Terminal',
+      'About Section with Holographic 3D ID Card, Degree Progress & Animated Stats',
+      'Interactive HTML5 Canvas Skill Constellation Map with Domain & Proficiency Filters',
+      'My Journey Section with Segmented Tabs (Timeline, Education, Certifications, Achievements, Roadmap)',
+      'Searchable & Category-Filterable Projects Showcase with Dedicated Case-Study Pages',
+      'Contact Section with Validated Form, Subject Quick-Picks, Copy Toast & Transmission Canvas',
+      'Direct PDF Resume Download Integrated in Both Hero and Contact Sections',
+      'OS-Aware Dark & Light Theme Switching with Pre-Paint Persistence',
+      'Responsive Sticky Navigation with Active Scroll-Spy, Mobile Drawer & Reduced-Motion Support',
+    ],
+    learningPoints: [
+      'Designing a scalable React 19 + TypeScript component architecture backed by typed data modules',
+      'Building lightweight HTML5 Canvas interactions with DPR capping, IntersectionObserver pausing, and reduced-motion fallbacks',
+      'Maintaining a dual-theme CSS custom property token system across dark and light modes',
+      'Implementing React Router v7 lazy route splitting, Vite vendor chunking, and dynamic per-route SEO/JSON-LD',
+      'Configuring Vercel SPA rewrites, immutable asset caching, and HTTP security headers (CSP, HSTS, Permissions-Policy)',
+    ],
+    links: {
+      github: 'https://github.com/it24103552/Personal-Portfolio',
+      live: null, // TODO: Add live deployed portfolio URL
+      demo: null, // TODO: Add demo video URL (optional)
+    },
+    thumbnail: '/images/projects/my-portfolio/Portfolio.png',
+    image: null,
+    gradientColors: ['#0f172a', '#312e81'],
+    layers: [
+      ['Presentation', ['React', 'Tailwind CSS', 'Framer Motion', 'HTML5 Canvas']],
+      ['Application', ['TypeScript', 'React Router', 'ThemeContext', 'Custom Hooks']],
+      ['Data & Build', ['Typed Data Modules', 'Design Tokens', 'Vite']],
+    ],
+    architecture: {
+      layers: [
+        ['Presentation', ['React', 'Tailwind CSS', 'Framer Motion', 'HTML5 Canvas']],
+        ['Application', ['TypeScript', 'React Router', 'ThemeContext', 'Custom Hooks']],
+        ['Data & Build', ['Typed Data Modules', 'Design Tokens', 'Vite']],
+      ],
+      image: null,
+    },
+    database: {
+      image: null,
+      entities: [
+        'Public Profile',
+        'Projects & Case Studies',
+        'Skills & Connections',
+        'Journey Timeline',
+        'Contact Config',
+      ],
+    },
+    recruiterSummary: [
+      'Self-designed and developed a responsive React 19 + TypeScript SPA featuring dedicated project case-study routes (/projects/:slug).',
+      'Engineered custom HTML5 Canvas interactions (hero particles, 27-node skill map, architecture diagram, contact transmission) with off-screen pausing and reduced-motion support.',
+      'Organized all content in strongly typed data modules with dual dark/light CSS tokens, lazy-loaded routes, manual Vite vendor chunking, and Vercel security headers.',
+    ],
+    skillsDemonstrated: [
+      'React 19 & TypeScript',
+      'UI/UX & Design Tokens',
+      'HTML5 Canvas Visuals',
+      'Accessible SPA Routing',
+      'Performance & SEO',
+    ],
+    images: [], // TODO: Add screenshot paths under /public/images/projects/personal-portfolio/
+    featured: true,
+
+    myContribution: `This is a self-developed solo personal project that I designed, architected, and implemented end-to-end. My work spans the visual design language and dual-theme CSS token system, reusable UI components, interactive section experiences (Hero 3D terminal, holographic About card, Canvas skill constellation map, tabbed Journey timeline, searchable Projects grid, and validated Contact form), typed data architecture, dynamic case-study routing with per-page SEO metadata, accessibility support, and Vercel deployment configuration.`,
+
+    overview: {
+      problem: `Traditional static resumes and brief profile links do not give recruiters or collaborators enough context to evaluate how a developer structures frontend architecture, handles responsive UI/UX, or approaches technical trade-offs across projects.`,
+      audience: `Technical recruiters, hiring managers reviewing software engineering internship candidates, fellow developers, and potential project collaborators exploring my skills, projects, academic progress, and resume.`,
+      rationale: `I built this self-developed personal project to create a central, maintainable showcase of my engineering work and to apply modern frontend engineering practices — strict TypeScript typing, reusable component architecture, custom design tokens, interactive visuals, accessibility, and production build optimization.`,
+    },
+
+    techStack: {
+      frontend: [
+        'React 19',
+        'TypeScript 5.8',
+        'Tailwind CSS v4',
+        'CSS3 (Custom Properties)',
+        'HTML5 Canvas',
+      ],
+      libraries: [
+        'Framer Motion',
+        'React Router v7',
+        'Lucide React',
+        'React Icons',
+        'clsx',
+        'tailwind-merge',
+      ],
+      tools: ['Vite 6', 'ESLint 9', 'Prettier', 'Git', 'GitHub', 'Vercel'],
+    },
+
+    challenges: [
+      {
+        title: 'Synchronizing Dark & Light Themes Across CSS and Canvas',
+        description:
+          'Preventing theme flash on initial load while keeping glassmorphism surfaces, text contrast, and multiple HTML5 Canvas components synchronized when toggling themes or following OS preferences.',
+        resolution:
+          'Initialized theme attributes prior to first paint, centralized state in ThemeContext with localStorage persistence and prefers-color-scheme listeners, and drove both CSS sections and Canvas renderers from semantic tokens in design-tokens.css.',
+      },
+      {
+        title: 'Interactive Visuals Across Desktop, Tablet & Mobile',
+        description:
+          'Delivering rich motion (3D parallax glass terminal, particle field, 27-node skill constellation map, and architecture packet flow) without degrading responsiveness on smaller screens or running wasted animation frames off-screen.',
+        resolution:
+          'Used IntersectionObserver to pause off-screen Canvas loops, capped devicePixelRatio at 2, stepped down 3D tilt and floating chips across tablet/mobile media queries, and honored prefers-reduced-motion throughout.',
+      },
+      {
+        title: 'Keeping Multi-Page Content Maintainable Without Duplication',
+        description:
+          'Supporting both a multi-section home page and dedicated /projects/:slug case-study routes with consistent metadata, navigation, and filtering without hardcoding copy inside components.',
+        resolution:
+          'Centralized all portfolio content in typed TypeScript modules under src/data/ and derived cards, filters, search, case-study sections, and dynamic SEO/JSON-LD tags directly from those single sources of truth.',
+      },
+    ],
+
+    learnings: [
+      {
+        title: 'Semantic Design Token Architecture',
+        description:
+          'Organizing global and section-scoped CSS custom properties in design-tokens.css made maintaining cohesive glass surfaces, accents, and high-contrast light/dark themes much cleaner than scattered inline styles.',
+        category: 'design',
+      },
+      {
+        title: 'Data-Driven Component Architecture',
+        description:
+          'Modeling projects, skills, journey entries, and profile data with strict TypeScript contracts caught mismatches at compile time and allowed new entries to render seamlessly across cards, filters, and detail views.',
+        category: 'technical',
+      },
+      {
+        title: 'Accessibility & Motion Restraint',
+        description:
+          'Implementing skip links, semantic landmarks, focus-trapped image lightboxes, keyboard shortcuts, and prefers-reduced-motion fallbacks reinforced that visual polish works best when paired with strong accessibility.',
+        category: 'technical',
+      },
+      {
+        title: 'Production Build & Deployment Configuration',
+        description:
+          'Configuring React Router lazy chunks, Vite manual vendor splitting, SPA rewrites, immutable asset caching, and HTTP security headers in vercel.json gave hands-on experience preparing a frontend app for production.',
+        category: 'process',
+      },
+    ],
+
+    futureImprovements: [
+      {
+        title: 'Live Contact Form Delivery',
+        description:
+          'Connect the validated useContactForm hook to Formspree or EmailJS so visitor inquiries deliver directly to email.',
+        priority: 'high',
+        icon: '📬',
+      },
+      {
+        title: 'Portfolio Screenshots & OG Card',
+        description:
+          'Capture and optimize WebP screenshots across desktop and mobile viewports and add a 1200×630 Open Graph preview image.',
+        priority: 'high',
+        icon: '🖼️',
+      },
+      {
+        title: 'Automated Unit & E2E Testing',
+        description:
+          'Add Vitest and Playwright smoke tests with GitHub Actions CI to verify routing, filters, and form validation on every push.',
+        priority: 'medium',
+        icon: '🧪',
+      },
+      {
+        title: 'Keyboard Command Palette',
+        description:
+          'Add a Ctrl+K / Cmd+K quick-navigation palette for jumping directly to sections, skills, and project case studies.',
+        priority: 'low',
+        icon: '⌨️',
+      },
+    ],
+
+    relatedSlugs: ['work-manager', 'apparel-web', 'safari'],
+  },
+
+  /* ──────────────────────────────────────────────────────────
      3. Online Apparel Mobile Application
   ────────────────────────────────────────────────────────── */
   {
@@ -851,207 +1051,7 @@ Current development focus: completing the quotation generation module and integr
     ],
 
     relatedSlugs: ['apparel-mobile', 'safari', 'apparel-web'],
-  },
-
-  /* ──────────────────────────────────────────────────────────
-     6. Personal Portfolio Website
-  ────────────────────────────────────────────────────────── */
-  {
-    slug: 'personal-portfolio',
-    title: 'Personal Portfolio Website',
-    shortDescription:
-      'A modern and interactive personal portfolio website designed and developed to showcase my professional identity, technical expertise, projects, and software development journey.',
-    longDescription: `A self-developed personal web application designed and engineered to present my software engineering background, technical skills, academic journey, certifications, and project case studies in a single cohesive experience.
-
-Built with React 19, TypeScript, Tailwind CSS v4, Framer Motion, and Vite, the application separates all content into strongly typed data modules under src/data/ and pairs reusable UI components with custom HTML5 Canvas visuals and dual dark/light design tokens.
-
-Every project is backed by a dedicated case-study route (/projects/:slug) featuring dynamic SEO metadata, structured engineering breakdowns, interactive architecture diagrams, and responsive layouts tailored across desktop, tablet, and mobile viewports.`,
-    categoryLabel: 'Personal Project',
-    category: 'other',
-    status: 'completed',
-    year: 2026,
-    technologies: [
-      'React', 'TypeScript', 'Tailwind CSS', 'Vite',
-      'Framer Motion', 'React Router', 'HTML5 Canvas', 'CSS3',
-    ],
-    role: 'Frontend Developer & UI/UX Designer (Solo Project)',
-    teamSize: 1,
-    duration: 'Ongoing',
-    features: [
-      'Interactive Hero with Character-Decoding Name, Role Typewriter & 3D Glass Terminal',
-      'About Section with Holographic 3D ID Card, Degree Progress & Animated Stats',
-      'Interactive HTML5 Canvas Skill Constellation Map with Domain & Proficiency Filters',
-      'My Journey Section with Segmented Tabs (Timeline, Education, Certifications, Achievements, Roadmap)',
-      'Searchable & Category-Filterable Projects Showcase with Dedicated Case-Study Pages',
-      'Contact Section with Validated Form, Subject Quick-Picks, Copy Toast & Transmission Canvas',
-      'Direct PDF Resume Download Integrated in Both Hero and Contact Sections',
-      'OS-Aware Dark & Light Theme Switching with Pre-Paint Persistence',
-      'Responsive Sticky Navigation with Active Scroll-Spy, Mobile Drawer & Reduced-Motion Support',
-    ],
-    learningPoints: [
-      'Designing a scalable React 19 + TypeScript component architecture backed by typed data modules',
-      'Building lightweight HTML5 Canvas interactions with DPR capping, IntersectionObserver pausing, and reduced-motion fallbacks',
-      'Maintaining a dual-theme CSS custom property token system across dark and light modes',
-      'Implementing React Router v7 lazy route splitting, Vite vendor chunking, and dynamic per-route SEO/JSON-LD',
-      'Configuring Vercel SPA rewrites, immutable asset caching, and HTTP security headers (CSP, HSTS, Permissions-Policy)',
-    ],
-    links: {
-      github: 'https://github.com/it24103552/Personal-Portfolio',
-      live: null, // TODO: Add live deployed portfolio URL
-      demo: null, // TODO: Add demo video URL (optional)
-    },
-    thumbnail: null, // TODO: Add /images/projects/personal-portfolio/thumbnail.png (place file in /public/images/projects/personal-portfolio/)
-    image: null,
-    gradientColors: ['#0f172a', '#312e81'],
-    layers: [
-      ['Presentation', ['React', 'Tailwind CSS', 'Framer Motion', 'HTML5 Canvas']],
-      ['Application', ['TypeScript', 'React Router', 'ThemeContext', 'Custom Hooks']],
-      ['Data & Build', ['Typed Data Modules', 'Design Tokens', 'Vite']],
-    ],
-    architecture: {
-      layers: [
-        ['Presentation', ['React', 'Tailwind CSS', 'Framer Motion', 'HTML5 Canvas']],
-        ['Application', ['TypeScript', 'React Router', 'ThemeContext', 'Custom Hooks']],
-        ['Data & Build', ['Typed Data Modules', 'Design Tokens', 'Vite']],
-      ],
-      image: null,
-    },
-    database: {
-      image: null,
-      entities: [
-        'Public Profile',
-        'Projects & Case Studies',
-        'Skills & Connections',
-        'Journey Timeline',
-        'Contact Config',
-      ],
-    },
-    recruiterSummary: [
-      'Self-designed and developed a responsive React 19 + TypeScript SPA featuring dedicated project case-study routes (/projects/:slug).',
-      'Engineered custom HTML5 Canvas interactions (hero particles, 27-node skill map, architecture diagram, contact transmission) with off-screen pausing and reduced-motion support.',
-      'Organized all content in strongly typed data modules with dual dark/light CSS tokens, lazy-loaded routes, manual Vite vendor chunking, and Vercel security headers.',
-    ],
-    skillsDemonstrated: [
-      'React 19 & TypeScript',
-      'UI/UX & Design Tokens',
-      'HTML5 Canvas Visuals',
-      'Accessible SPA Routing',
-      'Performance & SEO',
-    ],
-    images: [], // TODO: Add screenshot paths under /public/images/projects/personal-portfolio/
-    featured: true,
-
-    myContribution: `This is a self-developed solo personal project that I designed, architected, and implemented end-to-end. My work spans the visual design language and dual-theme CSS token system, reusable UI components, interactive section experiences (Hero 3D terminal, holographic About card, Canvas skill constellation map, tabbed Journey timeline, searchable Projects grid, and validated Contact form), typed data architecture, dynamic case-study routing with per-page SEO metadata, accessibility support, and Vercel deployment configuration.`,
-
-    overview: {
-      problem: `Traditional static resumes and brief profile links do not give recruiters or collaborators enough context to evaluate how a developer structures frontend architecture, handles responsive UI/UX, or approaches technical trade-offs across projects.`,
-      audience: `Technical recruiters, hiring managers reviewing software engineering internship candidates, fellow developers, and potential project collaborators exploring my skills, projects, academic progress, and resume.`,
-      rationale: `I built this self-developed personal project to create a central, maintainable showcase of my engineering work and to apply modern frontend engineering practices — strict TypeScript typing, reusable component architecture, custom design tokens, interactive visuals, accessibility, and production build optimization.`,
-    },
-
-    techStack: {
-      frontend: [
-        'React 19',
-        'TypeScript 5.8',
-        'Tailwind CSS v4',
-        'CSS3 (Custom Properties)',
-        'HTML5 Canvas',
-      ],
-      libraries: [
-        'Framer Motion',
-        'React Router v7',
-        'Lucide React',
-        'React Icons',
-        'clsx',
-        'tailwind-merge',
-      ],
-      tools: ['Vite 6', 'ESLint 9', 'Prettier', 'Git', 'GitHub', 'Vercel'],
-    },
-
-    challenges: [
-      {
-        title: 'Synchronizing Dark & Light Themes Across CSS and Canvas',
-        description:
-          'Preventing theme flash on initial load while keeping glassmorphism surfaces, text contrast, and multiple HTML5 Canvas components synchronized when toggling themes or following OS preferences.',
-        resolution:
-          'Initialized theme attributes prior to first paint, centralized state in ThemeContext with localStorage persistence and prefers-color-scheme listeners, and drove both CSS sections and Canvas renderers from semantic tokens in design-tokens.css.',
-      },
-      {
-        title: 'Interactive Visuals Across Desktop, Tablet & Mobile',
-        description:
-          'Delivering rich motion (3D parallax glass terminal, particle field, 27-node skill constellation map, and architecture packet flow) without degrading responsiveness on smaller screens or running wasted animation frames off-screen.',
-        resolution:
-          'Used IntersectionObserver to pause off-screen Canvas loops, capped devicePixelRatio at 2, stepped down 3D tilt and floating chips across tablet/mobile media queries, and honored prefers-reduced-motion throughout.',
-      },
-      {
-        title: 'Keeping Multi-Page Content Maintainable Without Duplication',
-        description:
-          'Supporting both a multi-section home page and dedicated /projects/:slug case-study routes with consistent metadata, navigation, and filtering without hardcoding copy inside components.',
-        resolution:
-          'Centralized all portfolio content in typed TypeScript modules under src/data/ and derived cards, filters, search, case-study sections, and dynamic SEO/JSON-LD tags directly from those single sources of truth.',
-      },
-    ],
-
-    learnings: [
-      {
-        title: 'Semantic Design Token Architecture',
-        description:
-          'Organizing global and section-scoped CSS custom properties in design-tokens.css made maintaining cohesive glass surfaces, accents, and high-contrast light/dark themes much cleaner than scattered inline styles.',
-        category: 'design',
-      },
-      {
-        title: 'Data-Driven Component Architecture',
-        description:
-          'Modeling projects, skills, journey entries, and profile data with strict TypeScript contracts caught mismatches at compile time and allowed new entries to render seamlessly across cards, filters, and detail views.',
-        category: 'technical',
-      },
-      {
-        title: 'Accessibility & Motion Restraint',
-        description:
-          'Implementing skip links, semantic landmarks, focus-trapped image lightboxes, keyboard shortcuts, and prefers-reduced-motion fallbacks reinforced that visual polish works best when paired with strong accessibility.',
-        category: 'technical',
-      },
-      {
-        title: 'Production Build & Deployment Configuration',
-        description:
-          'Configuring React Router lazy chunks, Vite manual vendor splitting, SPA rewrites, immutable asset caching, and HTTP security headers in vercel.json gave hands-on experience preparing a frontend app for production.',
-        category: 'process',
-      },
-    ],
-
-    futureImprovements: [
-      {
-        title: 'Live Contact Form Delivery',
-        description:
-          'Connect the validated useContactForm hook to Formspree or EmailJS so visitor inquiries deliver directly to email.',
-        priority: 'high',
-        icon: '📬',
-      },
-      {
-        title: 'Portfolio Screenshots & OG Card',
-        description:
-          'Capture and optimize WebP screenshots across desktop and mobile viewports and add a 1200×630 Open Graph preview image.',
-        priority: 'high',
-        icon: '🖼️',
-      },
-      {
-        title: 'Automated Unit & E2E Testing',
-        description:
-          'Add Vitest and Playwright smoke tests with GitHub Actions CI to verify routing, filters, and form validation on every push.',
-        priority: 'medium',
-        icon: '🧪',
-      },
-      {
-        title: 'Keyboard Command Palette',
-        description:
-          'Add a Ctrl+K / Cmd+K quick-navigation palette for jumping directly to sections, skills, and project case studies.',
-        priority: 'low',
-        icon: '⌨️',
-      },
-    ],
-
-    relatedSlugs: ['work-manager', 'apparel-web', 'safari'],
-  },
+  }
 ];
 
 /* ── Helpers ───────────────────────────────────────────────── */
