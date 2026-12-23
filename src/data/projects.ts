@@ -270,7 +270,10 @@ My specific contribution was the Orders & Payments module, responsible for the e
       'SQL Analytics',
       'Cross-module Integration',
     ],
-    images: [],   // TODO: Add screenshot paths
+    images: ['/images/projects/rich-apparal-web/Screenshot 1.png',
+      '/images/projects/rich-apparal-web/Screenshot 2.png',
+      '/images/projects/rich-apparal-web/Screenshot 3.png',
+      '/images/projects/rich-apparal-web/Screenshot 4.png'],
     featured: true,
 
     myContribution: `I owned the Orders & Payments module end-to-end. This covered the shopping cart to checkout pipeline, order creation in the database, payment status tracking, and the invoice PDF generation feature. I also designed the database schema for the orders, order_items, and payments tables, and wrote the SQL queries for the admin's order management dashboard.`,
