@@ -39,6 +39,7 @@ import {
   type TocItem,
 } from '@/components/sections/CaseStudy';
 import '@/components/sections/CaseStudy/CaseStudy.css';
+import { shouldShowVideoDemo } from '@/config/projectDisplayConfig';
 import { getProjectBySlug, getRelatedProjects, projects } from '@/data/projects';
 import { publicProfile } from '@/data/publicProfile';
 import type { Project } from '@/types/project.types';
@@ -245,7 +246,9 @@ export default function ProjectDetailPage() {
     list.push({ id: 'architecture', label: 'Architecture' });
     list.push({ id: 'database', label: 'Database' });
     list.push({ id: 'screenshots', label: 'Screenshots' });
-    list.push({ id: 'demo', label: 'Video Demo' });
+    if (shouldShowVideoDemo(project.links.demo)) {
+      list.push({ id: 'demo', label: 'Video Demo' });
+    }
     if (project.challenges && project.challenges.length > 0) {
       list.push({ id: 'challenges', label: 'Challenges' });
     }
@@ -345,11 +348,13 @@ export default function ProjectDetailPage() {
                 totalSections={totalSections}
               />
 
-              <VideoSection
-                project={project}
-                sectionIndex={indexOf('demo')}
-                totalSections={totalSections}
-              />
+              {shouldShowVideoDemo(project.links.demo) && (
+                <VideoSection
+                  project={project}
+                  sectionIndex={indexOf('demo')}
+                  totalSections={totalSections}
+                />
+              )}
 
               {project.challenges && project.challenges.length > 0 && (
                 <ChallengeTimeline
