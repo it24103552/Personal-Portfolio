@@ -13,6 +13,7 @@
 
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { shouldShowVideoDemo } from '@/config/projectDisplayConfig';
 import type { Project, ProjectStatus } from '@/types/project.types';
 import {
   CsArrowLeftIcon,
@@ -196,12 +197,14 @@ export function ProjectHero({ project }: ProjectHeroProps) {
                   icon={<CsExternalIcon size={15} />}
                   variant="primary"
                 />
-                <HeroLinkButton
-                  href={project.links.demo}
-                  label="Watch Video"
-                  icon={<CsPlayIcon size={15} />}
-                  variant="secondary"
-                />
+                {shouldShowVideoDemo(project.links.demo) && (
+                  <HeroLinkButton
+                    href={project.links.demo}
+                    label="Watch Video"
+                    icon={<CsPlayIcon size={15} />}
+                    variant="secondary"
+                  />
+                )}
               </div>
             </div>
 
