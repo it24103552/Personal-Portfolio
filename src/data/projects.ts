@@ -108,12 +108,14 @@ My primary contribution was the Guide Scheduling System, which handles availabil
     images: [],   // TODO: Add screenshot paths
     featured: true,
 
-    myContribution: `As the Guide Scheduling Module Lead, I designed and built the entire scheduling subsystem from the ground up. This included the guide availability calendar, the assignment algorithm that resolves scheduling conflicts, and the admin dashboard views for managing guide rosters. I was solely responsible for the database schema for guides, schedules, and trip assignments, as well as the corresponding Spring Data JPA repositories and service layer logic.`,
+    myContribution: `Designed and built the Guide Scheduling subsystem end-to-end as Module Lead.
+Built the guide availability calendar, time-window conflict detection algorithm, and admin roster dashboard views.
+Owned the MySQL schema for guides, schedules, and trip assignments along with Spring Data JPA repositories and service logic.`,
 
     overview: {
-      problem: `Wildlife safari operators in Sri Lanka relied entirely on paper-based records and phone calls to manage guide assignments, vehicle bookings, and customer payments. This led to scheduling conflicts, double-bookings, lost revenue from untracked payments, and poor customer experience due to lack of visibility into booking status.`,
-      audience: `The system targets wildlife safari business operators and their teams — specifically administrators who manage day-to-day operations, safari guides who need to view their assigned trips, and customers who want to book, pay for, and track their safari experiences online.`,
-      rationale: `This project was developed as part of the Software Engineering module at SLIIT, with the goal of applying real-world software engineering practices — requirements gathering, sprint-based development, and team collaboration — to solve an actual business problem. The project was also an opportunity to practice enterprise Java development with Spring Boot in a structured, production-like codebase.`,
+      problem: `Sri Lankan wildlife safari operators relied on paper records and phone calls for guide assignments, vehicles, and payments—causing double-bookings, untracked revenue, and poor booking visibility.`,
+      audience: `Safari administrators managing daily operations, guides checking assigned trips, and customers booking, paying for, and tracking safaris online.`,
+      rationale: `Built for the SLIIT Software Engineering module to apply Agile sprint practices and enterprise Spring Boot MVC architecture to a real business workflow.`,
     },
 
     techStack: {
@@ -276,12 +278,14 @@ My specific contribution was the Orders & Payments module, responsible for the e
       '/images/projects/rich-apparal-web/Screenshot 4.png'],
     featured: true,
 
-    myContribution: `I owned the Orders & Payments module end-to-end. This covered the shopping cart to checkout pipeline, order creation in the database, payment status tracking, and the invoice PDF generation feature. I also designed the database schema for the orders, order_items, and payments tables, and wrote the SQL queries for the admin's order management dashboard.`,
+    myContribution: `Owned the Orders & Payments module end-to-end across the cart-to-checkout pipeline.
+Implemented transactional order creation, payment status tracking, and PDF invoice generation.
+Designed the orders, order_items, and payments MySQL tables and wrote SQL reporting queries for the admin order dashboard.`,
 
     overview: {
-      problem: `Small apparel businesses in Sri Lanka had no affordable way to sell products online with a complete order and payment management system. Existing solutions were too expensive or too generic, requiring businesses to juggle multiple tools for inventory, orders, and customer communication.`,
-      audience: `The platform serves two groups: small-to-medium apparel business owners who need a complete admin portal to manage their catalogue, orders, and payments; and their customers who want a smooth online shopping experience with order tracking and the ability to leave reviews.`,
-      rationale: `This project was the semester-long deliverable for the Web Application Development module at SLIIT. The goal was to implement a complete, multi-role web application using core Java web technologies (Servlets, JSP) without a high-level framework, to build a strong understanding of the underlying HTTP request/response model and session-based authentication.`,
+      problem: `Small Sri Lankan apparel businesses lacked an affordable all-in-one storefront covering catalogue management, order processing, payments, and customer feedback.`,
+      audience: `Small-to-medium apparel business owners managing inventory and orders via an admin portal, and shoppers browsing products, tracking orders, and leaving reviews.`,
+      rationale: `Built for the SLIIT Web Application Development module using core Java Servlets and JSP to master HTTP request/response lifecycles, sessions, and JDBC transactions without a high-level framework.`,
     },
 
     techStack: {
@@ -450,12 +454,14 @@ Every project is backed by a dedicated case-study route (/projects/:slug) featur
     images: [], // TODO: Add screenshot paths under /public/images/projects/personal-portfolio/
     featured: true,
 
-    myContribution: `This is a self-developed solo personal project that I designed, architected, and implemented end-to-end. My work spans the visual design language and dual-theme CSS token system, reusable UI components, interactive section experiences (Hero 3D terminal, holographic About card, Canvas skill constellation map, tabbed Journey timeline, searchable Projects grid, and validated Contact form), typed data architecture, dynamic case-study routing with per-page SEO metadata, accessibility support, and Vercel deployment configuration.`,
+    myContribution: `Self-designed and developed the entire portfolio end-to-end as a solo project.
+Built the dual-theme CSS design token system, reusable layout/UI components, and interactive sections (Hero 3D terminal, holographic About card, Canvas skill map, tabbed Journey timeline, searchable Projects grid, and validated Contact form).
+Architected typed data modules under src/data/, lazy-loaded React Router v7 case-study routes with per-page SEO/JSON-LD, accessibility fallbacks, and Vercel security/rewrite configuration.`,
 
     overview: {
-      problem: `Traditional static resumes and brief profile links do not give recruiters or collaborators enough context to evaluate how a developer structures frontend architecture, handles responsive UI/UX, or approaches technical trade-offs across projects.`,
-      audience: `Technical recruiters, hiring managers reviewing software engineering internship candidates, fellow developers, and potential project collaborators exploring my skills, projects, academic progress, and resume.`,
-      rationale: `I built this self-developed personal project to create a central, maintainable showcase of my engineering work and to apply modern frontend engineering practices — strict TypeScript typing, reusable component architecture, custom design tokens, interactive visuals, accessibility, and production build optimization.`,
+      problem: `Static resumes and brief profile links rarely show how a developer structures frontend architecture, handles responsive UI/UX, or solves technical trade-offs.`,
+      audience: `Technical recruiters, hiring managers reviewing internship candidates, fellow developers, and collaborators exploring my skills, projects, academic progress, and resume.`,
+      rationale: `Built as a solo personal project to centralize my engineering work while applying strict TypeScript, custom design tokens, interactive HTML5 Canvas visuals, accessibility, and production build optimization.`,
     },
 
     techStack: {
@@ -469,10 +475,7 @@ Every project is backed by a dedicated case-study route (/projects/:slug) featur
       libraries: [
         'Framer Motion',
         'React Router v7',
-        'Lucide React',
         'React Icons',
-        'clsx',
-        'tailwind-merge',
       ],
       tools: ['Vite 6', 'ESLint 9', 'Prettier', 'Git', 'GitHub', 'Vercel'],
     },
@@ -481,23 +484,23 @@ Every project is backed by a dedicated case-study route (/projects/:slug) featur
       {
         title: 'Synchronizing Dark & Light Themes Across CSS and Canvas',
         description:
-          'Preventing theme flash on initial load while keeping glassmorphism surfaces, text contrast, and multiple HTML5 Canvas components synchronized when toggling themes or following OS preferences.',
+          'Preventing theme flicker on load while keeping CSS glass surfaces and multiple HTML5 Canvas renderers synced across theme toggles and OS preferences.',
         resolution:
-          'Initialized theme attributes prior to first paint, centralized state in ThemeContext with localStorage persistence and prefers-color-scheme listeners, and drove both CSS sections and Canvas renderers from semantic tokens in design-tokens.css.',
+          'Initialized data-theme prior to first paint, centralized state in ThemeContext with localStorage and prefers-color-scheme listeners, and drove both CSS and Canvas palettes from design-tokens.css.',
       },
       {
         title: 'Interactive Visuals Across Desktop, Tablet & Mobile',
         description:
-          'Delivering rich motion (3D parallax glass terminal, particle field, 27-node skill constellation map, and architecture packet flow) without degrading responsiveness on smaller screens or running wasted animation frames off-screen.',
+          'Running a 3D parallax terminal, particle field, 27-node skill map, and architecture diagram without hurting mobile usability or wasting frames off-screen.',
         resolution:
-          'Used IntersectionObserver to pause off-screen Canvas loops, capped devicePixelRatio at 2, stepped down 3D tilt and floating chips across tablet/mobile media queries, and honored prefers-reduced-motion throughout.',
+          'Paused off-screen Canvas loops via IntersectionObserver, capped DPR at 2, simplified 3D effects on tablet/mobile breakpoints, and respected prefers-reduced-motion.',
       },
       {
-        title: 'Keeping Multi-Page Content Maintainable Without Duplication',
+        title: 'Maintainable Multi-Page Content Without Duplication',
         description:
-          'Supporting both a multi-section home page and dedicated /projects/:slug case-study routes with consistent metadata, navigation, and filtering without hardcoding copy inside components.',
+          'Powering both the landing page and /projects/:slug case studies with consistent filtering, navigation, and metadata without hardcoding copy.',
         resolution:
-          'Centralized all portfolio content in typed TypeScript modules under src/data/ and derived cards, filters, search, case-study sections, and dynamic SEO/JSON-LD tags directly from those single sources of truth.',
+          'Centralized content in typed src/data/ modules so cards, filters, search, case studies, and dynamic SEO/JSON-LD tags derive from a single source of truth.',
       },
     ],
 
@@ -505,25 +508,25 @@ Every project is backed by a dedicated case-study route (/projects/:slug) featur
       {
         title: 'Semantic Design Token Architecture',
         description:
-          'Organizing global and section-scoped CSS custom properties in design-tokens.css made maintaining cohesive glass surfaces, accents, and high-contrast light/dark themes much cleaner than scattered inline styles.',
+          'Section-scoped CSS custom properties in design-tokens.css kept dark/light contrast, glass surfaces, and typography consistent across every page.',
         category: 'design',
       },
       {
         title: 'Data-Driven Component Architecture',
         description:
-          'Modeling projects, skills, journey entries, and profile data with strict TypeScript contracts caught mismatches at compile time and allowed new entries to render seamlessly across cards, filters, and detail views.',
+          'Strict TypeScript contracts caught schema mismatches at compile time and let new projects render across cards, filters, and case studies with zero component changes.',
         category: 'technical',
       },
       {
         title: 'Accessibility & Motion Restraint',
         description:
-          'Implementing skip links, semantic landmarks, focus-trapped image lightboxes, keyboard shortcuts, and prefers-reduced-motion fallbacks reinforced that visual polish works best when paired with strong accessibility.',
+          'Skip links, ARIA landmarks, focus-trapped lightboxes, keyboard support, and reduced-motion fallbacks kept visual polish usable for everyone.',
         category: 'technical',
       },
       {
-        title: 'Production Build & Deployment Configuration',
+        title: 'Production Build & Deployment Hygiene',
         description:
-          'Configuring React Router lazy chunks, Vite manual vendor splitting, SPA rewrites, immutable asset caching, and HTTP security headers in vercel.json gave hands-on experience preparing a frontend app for production.',
+          'Configuring lazy routes, Vite manual vendor chunks, immutable caching, SPA rewrites, and CSP/HSTS headers in vercel.json prepared the app for production.',
         category: 'process',
       },
     ],
@@ -638,12 +641,14 @@ The mobile app communicates with a shared REST API backend, demonstrating a clea
     images: [],   // TODO: Add screenshot paths
     featured: true,
 
-    myContribution: `I was responsible for the complete React Native implementation — from project scaffolding through to all screens, navigation, API integration, and local storage. This included designing the component hierarchy, setting up React Navigation for tab and stack navigation, integrating with the web application's REST API, and implementing AsyncStorage for cart persistence between sessions.`,
+    myContribution: `Implemented the entire React Native client from scaffolding through screens, navigation, API integration, and local persistence.
+Designed the component hierarchy and configured React Navigation tab and stack flows.
+Integrated the shared e-commerce REST API with centralized error handling and built AsyncStorage cart persistence across sessions.`,
 
     overview: {
-      problem: `The web-based apparel platform lacked a mobile experience entirely. Mobile users represented a significant portion of potential customers who found the desktop web interface difficult to use on small screens, resulting in cart abandonment and lost sales.`,
-      audience: `Mobile shoppers on Android and iOS devices who want to browse, purchase, and track apparel orders on the go. The app targets customers who prefer a native app experience over a mobile browser.`,
-      rationale: `This project was the deliverable for the Mobile Application Development module at SLIIT. It was designed to complement the existing web application, share the same backend API, and demonstrate how a single backend can serve both web and mobile clients — a fundamental cross-platform architecture principle.`,
+      problem: `The web apparel store lacked a mobile experience, causing high friction and cart abandonment for shoppers on small screens.`,
+      audience: `Android and iOS shoppers browsing, ordering, and tracking apparel purchases on mobile.`,
+      rationale: `Built for the SLIIT Mobile Application Development module to share the existing web backend REST API across both web and native mobile clients.`,
     },
 
     techStack: {
@@ -817,12 +822,15 @@ All services follow contract-first OpenAPI 3.0.3 specifications, expose Swagger 
     images: [], // TODO: Add screenshot paths under /public/images/projects/ride-link/
     featured: true,
 
-    myContribution: `As one of four developers on the team, I owned and built the Ride Management Service (services/ride-service, port 8083) on branch IT24103552/ride-management-service, while my three teammates independently built the Account, Driver & Vehicle, and Fare & Payment services. My work included implementing all six /api/v1/rides REST endpoints (ride creation, paginated role-scoped listing, single-ride retrieval, driver status updates, cancellation, and status history), request/response DTOs with Bean Validation, and the MongoDB rides collection with embedded RideHistoryEntry audit logs. I engineered the 6-state lifecycle machine (REQUESTED → ASSIGNED → ACCEPTED → IN_PROGRESS → COMPLETED, plus role- and state-guarded CANCELLED), synchronous REST clients for Driver & Vehicle availability (with best-effort release compensation) and post-completion Fare calculation (signed with a RIDE_SERVICE JWT), stateless HS256 JWT + @PreAuthorize security with principal-derived ownership checks, Swagger/OpenAPI configuration, and unit plus MockMvc security integration tests (RideServiceTest, RideServiceHardenedTest, RideControllerTest, RideSecurityIntegrationTest). I also participated in OpenAPI contract alignment, cross-service debugging, and Git/GitHub pull request integration.`,
+    myContribution: `Owned and built the Ride Management Service (services/ride-service, port 8083) on branch IT24103552/ride-management-service while three teammates independently built Account, Driver & Vehicle, and Fare & Payment services.
+Implemented all six /api/v1/rides REST endpoints, Bean-Validated DTOs, and the MongoDB rides collection with embedded RideHistoryEntry audit logs.
+Engineered the 6-state lifecycle (REQUESTED → ASSIGNED → ACCEPTED → IN_PROGRESS → COMPLETED, plus guarded CANCELLED), DriverVehicleClient availability sync with release compensation, and post-completion FareClient calls signed with a RIDE_SERVICE JWT.
+Configured stateless HS256 JWT + @PreAuthorize security with principal-derived ownership, Swagger/OpenAPI docs, and JUnit 5/Mockito + MockMvc security tests (RideServiceTest, RideServiceHardenedTest, RideControllerTest, RideSecurityIntegrationTest).`,
 
     overview: {
-      problem: `Managing user accounts, driver availability, ride lifecycle state transitions, and fare settlement inside a single tightly coupled backend creates shared-database dependencies and blocks parallel development across multiple engineers.`,
-      audience: `Built as a backend-only microservices platform for a university software engineering module (IT3130), consumed via RESTful JSON APIs through Swagger UI, a shared Postman collection, and automated runtime verification scripts representing Passenger, Driver, and Admin actors.`,
-      rationale: `Developed collaboratively by four students so each developer could independently own one bounded context with its own MongoDB database while practicing contract-first OpenAPI 3.0.3 design, stateless JWT security, synchronous REST service-to-service communication, and multi-service integration testing.`,
+      problem: `Coupling accounts, driver availability, ride states, and fare settlement inside one shared-database monolith creates tight coupling and slows parallel team development.`,
+      audience: `Backend-only microservices platform (IT3130) exercised via Swagger UI, Postman collections, and E2E scripts across Passenger, Driver, and Admin roles.`,
+      rationale: `Built by four developers so each owned one bounded service with its own MongoDB database while applying contract-first OpenAPI 3.0.3 APIs, stateless JWT security, and synchronous REST integration.`,
     },
 
     techStack: {
@@ -861,23 +869,23 @@ All services follow contract-first OpenAPI 3.0.3 specifications, expose Swagger 
       {
         title: 'CreateRideRequest Assignment Failure & Exception Mapping (Open Audit Findings)',
         description:
-          'During POST /api/v1/rides, RideService creates a REQUESTED ride, looks up an available driver, sets ASSIGNED, and calls Driver & Vehicle Service (ON_TRIP). Code auditing identified two unresolved state-machine issues: (1) both the Ride constructor and requestRide append a null → REQUESTED history entry, duplicating the initial log; and (2) if ON_TRIP or the post-assignment save fails after ASSIGNED is set in memory, the catch block logs REQUESTED → CANCELLED, leaves driverId/vehicleId populated on the cancelled ride, and returns HTTP 503. Separately, GlobalExceptionHandler lacks explicit handlers for malformed JSON/enum/UUID inputs, causing them to hit the catch-all 500 handler instead of returning 400.',
+          'Two audit defects remain open in ride-service: (1) both Ride() and requestRide() log null → REQUESTED, duplicating the first history entry; (2) if ON_TRIP or save() fails after ASSIGNED is set, the catch block logs REQUESTED → CANCELLED, keeps driverId/vehicleId on the cancelled ride, and returns HTTP 503. Malformed JSON/enum/UUID inputs also fall through to the 500 catch-all instead of 400.',
         resolution:
-          'Status: Partially mitigated — best-effort compensation already reverts the driver to AVAILABLE when persistence fails after ON_TRIP, and the no-driver-available path correctly returns HTTP 503 per contract. The duplicate initial history entry, mid-assignment cleanup, CANNOT_CANCEL_RIDE error code, and 400 deserialization handlers remain documented in the ride lifecycle audit as targeted follow-up fixes.',
+          'Partially mitigated: best-effort compensation reverts the driver to AVAILABLE on post-ON_TRIP save failure, and no-driver-available returns 503 per contract. History cleanup, CANNOT_CANCEL_RIDE code, and 400 handlers remain tracked as follow-up fixes.',
       },
       {
         title: 'Synchronous HTTP PATCH Support & Ride Completion Persistence Order',
         description:
-          'During multi-service end-to-end testing, Spring’s default RestTemplate (HttpURLConnection) failed with ProtocolException ("Invalid HTTP method: PATCH") when updating driver availability, and invoking FareClient.calculateFare() before committing the COMPLETED ride status caused Fare & Payment Service to observe an uncommitted IN_PROGRESS ride and reject fare calculation with HTTP 400.',
+          'Default RestTemplate (HttpURLConnection) rejected PATCH requests to Driver & Vehicle Service, and calling FareClient.calculateFare() before saving COMPLETED caused Fare Service to reject calculation with HTTP 400.',
         resolution:
-          'Status: Resolved — configured RestTemplate with JdkClientHttpRequestFactory in RestTemplateConfig to support HTTP PATCH, and refactored RideService.updateRideStatus to persist COMPLETED before calling FareClient.calculateFare() (verified with Mockito InOrder tests), paired with ROLE_SERVICE authorization on the Fare Service endpoint.',
+          'Resolved: configured RestTemplate with JdkClientHttpRequestFactory for PATCH support and saved COMPLETED before triggering FareClient.calculateFare() (verified with Mockito InOrder tests), paired with ROLE_SERVICE authorization.',
       },
       {
         title: 'Stateless JWT Authentication, Ownership & Cross-Service Authorization',
         description:
-          'Securing six ride endpoints across PASSENGER, DRIVER, ADMIN, and internal FARE_PAYMENT_SERVICE callers without server sessions required preventing client-supplied passengerId spoofing, blocking cross-user ride/history access, and returning contract-compliant 401/403 JSON envelopes instead of 500 errors.',
+          'Securing six ride endpoints across PASSENGER, DRIVER, ADMIN, and FARE_PAYMENT_SERVICE callers without sessions required preventing passengerId spoofing and returning clean 401/403 JSON envelopes.',
         resolution:
-          'Status: Resolved (with minor future hardening) — implemented JwtAuthenticationFilter supporting HS256 user tokens and dedicated FARE_PAYMENT_SERVICE tokens (ROLE_SERVICE), derived accountId strictly from the verified JWT principal in RideController, added explicit AccessDeniedException/AuthenticationException handlers, and verified all routes in RideSecurityIntegrationTest. (DriverVehicleClient still forwards the caller JWT rather than a dedicated RIDE_SERVICE token.)',
+          'Resolved: validated user and service HS256 JWTs in JwtAuthenticationFilter, derived accountId strictly from the JWT principal, added 401/403 handlers, and verified all routes in RideSecurityIntegrationTest. (DriverVehicleClient still forwards caller JWT.)',
       },
     ],
 
@@ -1024,12 +1032,14 @@ This project was developed as part of an academic module exploring the intersect
     images: [],   // TODO: Add screenshot paths
     featured: true,
 
-    myContribution: `I was responsible for the complete machine learning pipeline implementation — from data preprocessing through model training, evaluation, and results visualisation. This included writing the text cleaning and feature extraction code, implementing all six classifiers, designing the evaluation framework, and producing the comparative results analysis including confusion matrices and ROC curves.`,
+    myContribution: `Implemented the end-to-end NLP preprocessing and TF-IDF / Bag-of-Words feature extraction pipeline in Python.
+Trained and benchmarked all six classifiers (Logistic Regression, SVM, Random Forest, XGBoost, Naïve Bayes, MLP) under a consistent evaluation split.
+Produced the comparative evaluation analysis with SMOTE imbalance handling, confusion matrices, and ROC-AUC curves.`,
 
     overview: {
-      problem: `Online platforms face a massive challenge moderating user-generated content at scale. Manual moderation is slow and inconsistent, while naive keyword filters miss context-dependent toxicity. There is a need for intelligent automated systems that can classify comments accurately while being transparent enough for human reviewers to audit.`,
-      audience: `This research targets data science teams at social platforms and content moderation tool developers who need to understand which classical ML approaches perform best for toxicity detection before committing to more expensive deep learning solutions.`,
-      rationale: `Developed for the Machine Learning module at SLIIT, this project applied academic ML theory to a real-world content moderation problem. The goal was to build a rigorous comparative study — not just one model — to develop the skills to evaluate, compare, and justify model selection decisions.`,
+      problem: `Manual moderation cannot scale to online comment volumes, and simple keyword filters miss context-dependent toxicity.`,
+      audience: `Data science and content-moderation teams benchmarking classical NLP classifiers before investing in heavier deep learning models.`,
+      rationale: `Built for the SLIIT Machine Learning module as a controlled six-model comparative study to practice rigorous metric-driven model selection.`,
     },
 
     techStack: {
@@ -1188,12 +1198,14 @@ Current development focus: completing the quotation generation module and integr
     images: [],   // TODO: Add screenshot paths
     featured: true,
 
-    myContribution: `I am the sole developer on this project — responsible for every aspect of the application from architecture decisions through implementation and testing. This includes the Flutter widget tree design, Riverpod state management setup, Supabase schema design with row-level security policies, the PDF generation feature, and the offline-first sync strategy.`,
+    myContribution: `Solo developer responsible for architecture, Flutter UI, state management, backend schema, and testing.
+Built the feature-first Flutter widget tree, Riverpod provider graph, and mobile PDF quotation/invoice generator.
+Designed the multi-tenant PostgreSQL schema in Supabase with JWT-scoped Row-Level Security policies and offline-first sync strategy.`,
 
     overview: {
-      problem: `Small construction businesses in Sri Lanka manage their entire operation — employees, materials, customer quotations, and payments — through paper records and WhatsApp messages. This makes it impossible to track project profitability in real time, leads to delayed or missed payments, and creates compliance risks with no audit trail.`,
-      audience: `Small-to-medium construction business owners and their site supervisors in Sri Lanka. The app is designed for daily use by business owners who may not be highly tech-savvy, so the UX is prioritized for simplicity and speed over feature density.`,
-      rationale: `This is a personal project born from a real need I observed in my network. I chose Flutter and Supabase to build a production-quality cross-platform app faster than native development would allow, while learning a modern BaaS architecture that I could apply professionally.`,
+      problem: `Small Sri Lankan construction businesses track staff, quotations, and payments via paper and WhatsApp—obscuring profitability and causing missed payments.`,
+      audience: `Small-to-medium construction business owners and site supervisors needing a fast, approachable daily operations app.`,
+      rationale: `Personal project inspired by a real local business need, using Flutter and Supabase to deliver cross-platform operations software with a modern BaaS backend.`,
     },
 
     techStack: {

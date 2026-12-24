@@ -19,6 +19,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { PageWrapper } from '@/components/layout/PageWrapper';
 import {
   ArchitecturePlaceholder,
+  CaseSection,
   ChallengeTimeline,
   ContributionCard,
   CsArrowLeftIcon,
@@ -228,41 +229,43 @@ export default function ProjectDetailPage() {
     return projects.filter((p) => p.slug !== project.slug).slice(0, 3);
   }, [project]);
 
-  // Build ordered list of visible sections (empty text sections omitted from both page & sidebar)
+  const hasTechGroups = useMemo(
+    () =>
+      Boolean(project?.techStack) &&
+      Object.values(project?.techStack ?? {}).some(
+        (arr) => Array.isArray(arr) && arr.length > 0
+      ),
+    [project]
+  );
+
+  const showVideoDemo = Boolean(project && shouldShowVideoDemo(project.links.demo));
+  const hasTakeaways = Boolean(
+    project &&
+      ((project.learnings && project.learnings.length > 0) ||
+        (project.futureImprovements && project.futureImprovements.length > 0))
+  );
+
+  // Ordered 7-section case-study structure synced with the sticky sidebar
   const activeSections: ActiveSectionSpec[] = useMemo(() => {
     if (!project) return [];
 
-    const hasTechGroups =
-      Boolean(project.techStack) &&
-      Object.values(project.techStack ?? {}).some(
-        (arr) => Array.isArray(arr) && arr.length > 0
-      );
-
     const list: ActiveSectionSpec[] = [];
-    if (project.overview) list.push({ id: 'overview', label: 'Overview' });
-    if (project.myContribution) list.push({ id: 'contribution', label: 'My Contribution' });
+    if (project.overview) list.push({ id: 'overview', label: 'Project Overview' });
+    if (project.myContribution) list.push({ id: 'contribution', label: 'My Role & Contribution' });
     if (project.features.length > 0) list.push({ id: 'features', label: 'Key Features' });
-    if (hasTechGroups) list.push({ id: 'tech-stack', label: 'Tech Stack' });
-    list.push({ id: 'architecture', label: 'Architecture' });
-    list.push({ id: 'database', label: 'Database' });
-    list.push({ id: 'screenshots', label: 'Screenshots' });
-    if (shouldShowVideoDemo(project.links.demo)) {
-      list.push({ id: 'demo', label: 'Video Demo' });
-    }
+    list.push({ id: 'technical', label: 'Technical Implementation' });
     if (project.challenges && project.challenges.length > 0) {
-      list.push({ id: 'challenges', label: 'Challenges' });
+      list.push({ id: 'challenges', label: 'Challenges & Solutions' });
     }
-    if (project.learnings && project.learnings.length > 0) {
-      list.push({ id: 'learnings', label: 'What I Learned' });
-    }
-    if (project.futureImprovements && project.futureImprovements.length > 0) {
-      list.push({ id: 'roadmap', label: 'Future Plans' });
-    }
-    if (relatedList.length > 0) {
-      list.push({ id: 'related', label: 'Related Projects' });
+    list.push({
+      id: 'screenshots',
+      label: showVideoDemo ? 'Screenshots & Demo' : 'Screenshots',
+    });
+    if (hasTakeaways) {
+      list.push({ id: 'takeaways', label: 'Takeaways & Roadmap' });
     }
     return list;
-  }, [project, relatedList.length]);
+  }, [project, showVideoDemo, hasTakeaways]);
 
   const tocItems: TocItem[] = activeSections;
 
@@ -322,40 +325,25 @@ export default function ProjectDetailPage() {
                 />
               )}
 
-              {project.techStack && indexOf('tech-stack') > 0 && (
-                <TechnologySection
-                  techStack={project.techStack}
-                  sectionIndex={indexOf('tech-stack')}
-                  totalSections={totalSections}
-                />
-              )}
-
-              <ArchitecturePlaceholder
-                project={project}
-                sectionIndex={indexOf('architecture')}
+              {/* 04 – Technical Implementation (Technology Stack, Architecture, Database) */}
+              <CaseSection
+                id="technical"
+                sectionIndex={indexOf('technical')}
                 totalSections={totalSections}
-              />
+                title="Technical Implementation"
+              >
+                <div className="cs-subsection-stack">
+                  {project.techStack && hasTechGroups && (
+                    <TechnologySection techStack={project.techStack} embedded />
+                  )}
 
-              <DatabasePlaceholder
-                project={project}
-                sectionIndex={indexOf('database')}
-                totalSections={totalSections}
-              />
+                  <ArchitecturePlaceholder project={project} embedded />
 
-              <Gallery
-                project={project}
-                sectionIndex={indexOf('screenshots')}
-                totalSections={totalSections}
-              />
+                  <DatabasePlaceholder project={project} embedded />
+                </div>
+              </CaseSection>
 
-              {shouldShowVideoDemo(project.links.demo) && (
-                <VideoSection
-                  project={project}
-                  sectionIndex={indexOf('demo')}
-                  totalSections={totalSections}
-                />
-              )}
-
+              {/* 05 – Challenges & Solutions */}
               {project.challenges && project.challenges.length > 0 && (
                 <ChallengeTimeline
                   challenges={project.challenges}
@@ -364,28 +352,42 @@ export default function ProjectDetailPage() {
                 />
               )}
 
-              {project.learnings && project.learnings.length > 0 && (
-                <LearningTimeline
-                  learnings={project.learnings}
-                  sectionIndex={indexOf('learnings')}
-                  totalSections={totalSections}
-                />
-              )}
+              {/* 06 – Screenshots & Demonstration */}
+              <CaseSection
+                id="screenshots"
+                sectionIndex={indexOf('screenshots')}
+                totalSections={totalSections}
+                title={showVideoDemo ? 'Screenshots & Demonstration' : 'Screenshots'}
+              >
+                <div className="cs-subsection-stack">
+                  <Gallery project={project} embedded />
 
-              {project.futureImprovements && project.futureImprovements.length > 0 && (
-                <FutureRoadmap
-                  improvements={project.futureImprovements}
-                  sectionIndex={indexOf('roadmap')}
+                  {showVideoDemo && <VideoSection project={project} embedded />}
+                </div>
+              </CaseSection>
+
+              {/* 07 – Key Takeaways & Improvements */}
+              {hasTakeaways && (
+                <CaseSection
+                  id="takeaways"
+                  sectionIndex={indexOf('takeaways')}
                   totalSections={totalSections}
-                />
+                  title="Key Takeaways & Improvements"
+                >
+                  <div className="cs-subsection-stack">
+                    {project.learnings && project.learnings.length > 0 && (
+                      <LearningTimeline learnings={project.learnings} embedded />
+                    )}
+
+                    {project.futureImprovements && project.futureImprovements.length > 0 && (
+                      <FutureRoadmap improvements={project.futureImprovements} embedded />
+                    )}
+                  </div>
+                </CaseSection>
               )}
 
               {relatedList.length > 0 && (
-                <RelatedProjects
-                  projects={relatedList}
-                  sectionIndex={indexOf('related')}
-                  totalSections={totalSections}
-                />
+                <RelatedProjects projects={relatedList} standalone />
               )}
 
               {/* Previous & Next Project Navigation (wraps around) */}
