@@ -174,10 +174,11 @@ export function MobileMenu({ isOpen, onClose, navLinks, activeSectionId }: Mobil
                   fontFamily: 'var(--font-mono)',
                   fontSize: '1rem',
                   fontWeight: 700,
-                  background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+                  backgroundImage: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
                   WebkitBackgroundClip: 'text',
                   WebkitTextFillColor: 'transparent',
                   backgroundClip: 'text',
+                  color: 'transparent',
                 }}
               >
                 {publicProfile.firstName}

@@ -195,12 +195,13 @@ export function Navbar() {
               style={{
                 fontWeight: 800,
                 letterSpacing: '-0.03em',
-                background: isDark
+                backgroundImage: isDark
                   ? 'linear-gradient(90deg, #38bdf8 0%, #818cf8 55%, #a78bfa 100%)'
                   : 'linear-gradient(90deg, #0284c7 0%, #4f46e5 55%, #7c3aed 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
                 backgroundClip: 'text',
+                color: 'transparent',
               }}
             >
               {publicProfile.firstName}
