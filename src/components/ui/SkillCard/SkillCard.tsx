@@ -118,6 +118,8 @@ export interface SkillCardProps {
   proficiencyLabel: ProficiencyLabel;
   level?: SkillLevelNumber;
   isSelected?: boolean;
+  isExpanded?: boolean;
+  isMobile?: boolean;
   isDimmed?: boolean;
   onSelect?: () => void;
   onHoverStart?: () => void;
@@ -132,6 +134,8 @@ export function SkillCard({
   proficiencyLabel,
   level,
   isSelected = false,
+  isExpanded = false,
+  isMobile = false,
   isDimmed = false,
   onSelect,
   onHoverStart,
@@ -166,6 +170,7 @@ export function SkillCard({
   const className = [
     'skill-card',
     isSelected ? 'skill-card--selected' : '',
+    isExpanded ? 'skill-card--expanded' : '',
     isDimmed ? 'skill-card--dimmed' : '',
   ]
     .filter(Boolean)
@@ -178,6 +183,7 @@ export function SkillCard({
       id={id}
       className={className}
       aria-pressed={isSelected}
+      aria-expanded={isMobile ? isExpanded : undefined}
       aria-label={`${name}, ${levelMeta.label}`}
       onClick={onSelect}
       onMouseEnter={onHoverStart}

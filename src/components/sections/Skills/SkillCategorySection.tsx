@@ -15,6 +15,8 @@ export interface SkillCategorySectionProps {
   subtitle: string;
   skills: Skill[];
   selectedId: SkillId;
+  expandedId?: SkillId | null;
+  isMobile?: boolean;
   matchingIds: ReadonlySet<SkillId>;
   onSelectSkill: (id: SkillId) => void;
   onHoverSkill: (id: SkillId | null) => void;
@@ -34,6 +36,8 @@ export function SkillCategorySection({
   subtitle,
   skills,
   selectedId,
+  expandedId = null,
+  isMobile = false,
   matchingIds,
   onSelectSkill,
   onHoverSkill,
@@ -64,6 +68,8 @@ export function SkillCategorySection({
             proficiencyLabel={skill.proficiencyLabel}
             level={skill.level}
             isSelected={selectedId === skill.id}
+            isExpanded={isMobile && expandedId === skill.id}
+            isMobile={isMobile}
             isDimmed={!matchingIds.has(skill.id)}
             onSelect={() => onSelectSkill(skill.id)}
             onHoverStart={() => onHoverSkill(skill.id)}

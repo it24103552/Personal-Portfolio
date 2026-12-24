@@ -23,6 +23,7 @@ import {
   type SkillId,
 } from '@/data/skills';
 import { useTheme } from '@/hooks/useTheme';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { SECTION_IDS } from '@/constants';
 import { SkillMapCanvas } from './SkillMapCanvas';
 import { SkillDetailPanel } from './SkillDetailPanel';
@@ -52,11 +53,20 @@ function usePrefersReducedMotion(): boolean {
 export function Skills() {
   const { theme } = useTheme();
   const reducedMotion = usePrefersReducedMotion();
+  const isMobile = useMediaQuery('(max-width: 767px)');
 
   const [selectedId, setSelectedId] = useState<SkillId>('js');
+  const [expandedId, setExpandedId] = useState<SkillId | null>(null);
   const [hoveredId, setHoveredId] = useState<SkillId | null>(null);
   const [levelFilter, setLevelFilter] = useState<LevelFilter>('all');
   const [domainFilter, setDomainFilter] = useState<DomainFilter>('all');
+
+  const handleSelectSkillCard = (id: SkillId) => {
+    setSelectedId(id);
+    if (isMobile) {
+      setExpandedId((prev) => (prev === id ? null : id));
+    }
+  };
 
   // Matching skill IDs combining both level and domain filters
   const matchingIds = useMemo(() => {
@@ -223,8 +233,10 @@ export function Skills() {
                 subtitle={cat.subtitle}
                 skills={catSkills}
                 selectedId={selectedId}
+                expandedId={expandedId}
+                isMobile={isMobile}
                 matchingIds={matchingIds}
-                onSelectSkill={setSelectedId}
+                onSelectSkill={handleSelectSkillCard}
                 onHoverSkill={setHoveredId}
               />
             );
