@@ -24,7 +24,7 @@ export function ProjectOverview({
       id="overview"
       sectionIndex={sectionIndex}
       totalSections={totalSections}
-      title="Overview"
+      title="Project Overview"
     >
       <div className="cs-overview-grid">
         <GlassCard>

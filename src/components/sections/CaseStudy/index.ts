@@ -49,6 +49,7 @@ export { StickySidebar } from './StickySidebar';
 export type { StickySidebarProps, TocItem } from './StickySidebar';
 
 export {
+  CaseSection,
   GlassCard,
   CsArrowLeftIcon,
   CsArrowRightIcon,

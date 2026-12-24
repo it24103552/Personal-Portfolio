@@ -22,15 +22,53 @@ const CATEGORY_META: Record<
 
 export interface LearningTimelineProps {
   learnings: LearningItem[];
-  sectionIndex: number;
-  totalSections: number;
+  sectionIndex?: number;
+  totalSections?: number;
+  embedded?: boolean;
 }
 
 export function LearningTimeline({
   learnings,
-  sectionIndex,
-  totalSections,
+  sectionIndex = 1,
+  totalSections = 1,
+  embedded = false,
 }: LearningTimelineProps) {
+  const content = (
+    <div className="cs-learned-list">
+      {learnings.map((item) => {
+        const meta = item.category
+          ? CATEGORY_META[item.category]
+          : CATEGORY_META.technical;
+
+        return (
+          <GlassCard key={item.title} className={`cs-learned-card ${meta.className}`}>
+            <span className="cs-learned-icon" aria-hidden="true">
+              {meta.emoji}
+            </span>
+
+            <div className="cs-learned-body">
+              <span className="cs-cat-tag">{meta.label}</span>
+              <h3 className="cs-challenge-title">{item.title}</h3>
+              <p className="cs-prose">{item.description}</p>
+            </div>
+          </GlassCard>
+        );
+      })}
+    </div>
+  );
+
+  if (embedded) {
+    return (
+      <div id="learnings" className="cs-subsection">
+        <h3 className="cs-subsection-title">
+          <span className="cs-subsection-dot" aria-hidden="true" />
+          <span>What I Learned</span>
+        </h3>
+        {content}
+      </div>
+    );
+  }
+
   return (
     <CaseSection
       id="learnings"
@@ -38,27 +76,7 @@ export function LearningTimeline({
       totalSections={totalSections}
       title="What I Learned"
     >
-      <div className="cs-learned-list">
-        {learnings.map((item) => {
-          const meta = item.category
-            ? CATEGORY_META[item.category]
-            : CATEGORY_META.technical;
-
-          return (
-            <GlassCard key={item.title} className={`cs-learned-card ${meta.className}`}>
-              <span className="cs-learned-icon" aria-hidden="true">
-                {meta.emoji}
-              </span>
-
-              <div className="cs-learned-body">
-                <span className="cs-cat-tag">{meta.label}</span>
-                <h3 className="cs-challenge-title">{item.title}</h3>
-                <p className="cs-prose">{item.description}</p>
-              </div>
-            </GlassCard>
-          );
-        })}
-      </div>
+      {content}
     </CaseSection>
   );
 }

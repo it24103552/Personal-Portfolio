@@ -20,13 +20,19 @@ import {
 
 export interface GalleryProps {
   project: Project;
-  sectionIndex: number;
-  totalSections: number;
+  sectionIndex?: number;
+  totalSections?: number;
+  embedded?: boolean;
 }
 
-const PLACEHOLDER_COUNT = 4;
+const PLACEHOLDER_COUNT = 2;
 
-export function Gallery({ project, sectionIndex, totalSections }: GalleryProps) {
+export function Gallery({
+  project,
+  sectionIndex = 1,
+  totalSections = 1,
+  embedded = false,
+}: GalleryProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   const items: LightboxImageItem[] = useMemo(() => {
@@ -39,13 +45,8 @@ export function Gallery({ project, sectionIndex, totalSections }: GalleryProps) 
     }));
   }, [project.images, project.screenshots, project.title]);
 
-  return (
-    <CaseSection
-      id="screenshots"
-      sectionIndex={sectionIndex}
-      totalSections={totalSections}
-      title="Screenshots"
-    >
+  const content = (
+    <>
       <div className="cs-gallery-grid">
         {items.length > 0
           ? items.map((item, idx) => (
@@ -81,6 +82,21 @@ export function Gallery({ project, sectionIndex, totalSections }: GalleryProps) 
         onClose={() => setActiveIndex(null)}
         onChangeIndex={setActiveIndex}
       />
+    </>
+  );
+
+  if (embedded) {
+    return content;
+  }
+
+  return (
+    <CaseSection
+      id="screenshots"
+      sectionIndex={sectionIndex}
+      totalSections={totalSections}
+      title="Screenshots"
+    >
+      {content}
     </CaseSection>
   );
 }

@@ -12,8 +12,9 @@ import { CaseSection, CsPlayIcon, PlaceholderPanel } from './CaseStudyPrimitives
 
 export interface VideoSectionProps {
   project: Project;
-  sectionIndex: number;
-  totalSections: number;
+  sectionIndex?: number;
+  totalSections?: number;
+  embedded?: boolean;
 }
 
 function toEmbedUrl(rawUrl: string): string | null {
@@ -40,11 +41,43 @@ function toEmbedUrl(rawUrl: string): string | null {
 
 export function VideoSection({
   project,
-  sectionIndex,
-  totalSections,
+  sectionIndex = 1,
+  totalSections = 1,
+  embedded = false,
 }: VideoSectionProps) {
   const demoUrl = project.links.demo ?? null;
   const embedUrl = demoUrl ? toEmbedUrl(demoUrl) : null;
+
+  const content = embedUrl ? (
+    <div className="cs-video-frame">
+      <iframe
+        src={embedUrl}
+        title={`${project.title} video walkthrough`}
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowFullScreen
+        className="cs-video-iframe"
+      />
+    </div>
+  ) : (
+    <PlaceholderPanel
+      gradientColors={project.gradientColors}
+      icon={<CsPlayIcon size={22} />}
+      label="VIDEO DEMO / coming soon"
+    />
+  );
+
+  if (embedded) {
+    return (
+      <div id="demo" className="cs-subsection">
+        <h3 className="cs-subsection-title">
+          <span className="cs-subsection-dot" aria-hidden="true" />
+          <span>Video Demo</span>
+        </h3>
+        {content}
+      </div>
+    );
+  }
 
   return (
     <CaseSection
@@ -53,24 +86,7 @@ export function VideoSection({
       totalSections={totalSections}
       title="Video Demo"
     >
-      {embedUrl ? (
-        <div className="cs-video-frame">
-          <iframe
-            src={embedUrl}
-            title={`${project.title} video walkthrough`}
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-            className="cs-video-iframe"
-          />
-        </div>
-      ) : (
-        <PlaceholderPanel
-          gradientColors={project.gradientColors}
-          icon={<CsPlayIcon size={22} />}
-          label="VIDEO DEMO / coming soon"
-        />
-      )}
+      {content}
     </CaseSection>
   );
 }

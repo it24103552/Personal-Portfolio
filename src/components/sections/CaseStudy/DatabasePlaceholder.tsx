@@ -18,26 +18,23 @@ import {
 
 export interface DatabaseSectionProps {
   project: Project;
-  sectionIndex: number;
-  totalSections: number;
+  sectionIndex?: number;
+  totalSections?: number;
+  embedded?: boolean;
 }
 
 export function DatabasePlaceholder({
   project,
-  sectionIndex,
-  totalSections,
+  sectionIndex = 1,
+  totalSections = 1,
+  embedded = false,
 }: DatabaseSectionProps) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const dbImage = project.database?.image ?? null;
   const entities = project.database?.entities ?? [];
 
-  return (
-    <CaseSection
-      id="database"
-      sectionIndex={sectionIndex}
-      totalSections={totalSections}
-      title="Database Design"
-    >
+  const content = (
+    <>
       {dbImage ? (
         <>
           <button
@@ -77,7 +74,7 @@ export function DatabasePlaceholder({
 
       {entities.length > 0 && (
         <div className="cs-db-entities">
-          <p className="cs-db-entities-label">Core entities in my module</p>
+          <p className="cs-db-entities-label">Core entities</p>
           <div className="cs-chip-list">
             {entities.map((entity) => (
               <span key={entity} className="cs-chip">
@@ -87,6 +84,29 @@ export function DatabasePlaceholder({
           </div>
         </div>
       )}
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <div id="database" className="cs-subsection">
+        <h3 className="cs-subsection-title">
+          <span className="cs-subsection-dot" aria-hidden="true" />
+          <span>Database Design</span>
+        </h3>
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <CaseSection
+      id="database"
+      sectionIndex={sectionIndex}
+      totalSections={totalSections}
+      title="Database Design"
+    >
+      {content}
     </CaseSection>
   );
 }
