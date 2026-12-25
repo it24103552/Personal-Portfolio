@@ -578,7 +578,7 @@ Architected typed data modules under src/data/, lazy-loaded React Router v7 case
 The mobile app communicates with a shared REST API backend, demonstrating a clean separation between client and server. State management is handled locally using React hooks with a planned migration to a global state solution.`,
     categoryLabel: 'Mobile Application',
     category: 'mobile',
-    status: 'completed',
+    status: 'in-progress',
     year: 2024,
     technologies: [
       'React Native', 'JavaScript', 'REST API', 'AsyncStorage',
